@@ -52,7 +52,7 @@ export function Login() {
           <p>Satu ruang untuk pengelolaan nilai, kokurikuler, dan rapor peserta didik.</p>
         </div>
         <div className="login-visual" aria-hidden="true">
-          <img src="/login-database.jpg" alt="" />
+          <img src="/login-database.webp" alt="" />
         </div>
         <small className="login-copyright">© 2026 PRISMA. All rights reserved</small>
       </section>
