@@ -1,7 +1,10 @@
+import type { ReactNode } from 'react';
 import { Navigate, Route, Routes } from 'react-router-dom';
 import { AppLayout } from './components/AppLayout';
+import { useAuth } from './context/AuthContext';
 import { Dashboard } from './pages/Dashboard';
 import { Identity } from './pages/Identity';
+import { Login } from './pages/Login';
 import { Students } from './pages/Students';
 import { Assessments } from './pages/Assessments';
 import { Objectives } from './pages/Objectives';
@@ -10,10 +13,17 @@ import { Extracurricular } from './pages/Extracurricular';
 import { Reports } from './pages/Reports';
 import { Settings } from './pages/Settings';
 
+function RequireAuth({ children }: { children: ReactNode }) {
+  const { session } = useAuth();
+  if (!session) return <Navigate to="/login" replace />;
+  return children;
+}
+
 export default function App() {
   return (
     <Routes>
-      <Route element={<AppLayout />}>
+      <Route path="/login" element={<Login />} />
+      <Route element={<RequireAuth><AppLayout /></RequireAuth>}>
         <Route index element={<Navigate to="/dashboard" replace />} />
         <Route path="/dashboard" element={<Dashboard />} />
         <Route path="/identitas" element={<Identity />} />

@@ -2,13 +2,13 @@ import { useEffect, useMemo, useState } from 'react';
 import { NavLink, Outlet, useLocation, useNavigate } from 'react-router-dom';
 import {
   Bell,
-  ChevronDown,
   ClipboardPenLine,
   Cloud,
   FileText,
   LayoutDashboard,
   ListChecks,
   Menu,
+  LogOut,
   School,
   Search,
   Settings,
@@ -18,6 +18,7 @@ import {
   X,
 } from 'lucide-react';
 import { useApp } from '../context/AppContext';
+import { useAuth } from '../context/AuthContext';
 import { Avatar, Logo, Modal, Toast } from './UI';
 
 const navigation = [
@@ -57,6 +58,7 @@ const pageTitles: Record<string, string> = {
 
 export function AppLayout() {
   const { students, settings, setSettings } = useApp();
+  const { session, logout } = useAuth();
   const [sidebarOpen, setSidebarOpen] = useState(false);
   const [searchOpen, setSearchOpen] = useState(false);
   const [notificationsOpen, setNotificationsOpen] = useState(false);
@@ -94,6 +96,9 @@ export function AppLayout() {
     navigate(`/rapor?siswa=${studentId}`);
   };
 
+  const profileName = session?.role === 'admin' ? 'Administrator' : settings.homeroomTeacher.split(',')[0];
+  const profileRole = session?.role === 'admin' ? 'Admin sekolah' : `Wali Kelas ${settings.className}`;
+
   return (
     <div className="app-shell">
       {sidebarOpen && <button className="sidebar-overlay" onClick={() => setSidebarOpen(false)} aria-label="Tutup navigasi" />}
@@ -121,9 +126,9 @@ export function AppLayout() {
             <Settings size={19} strokeWidth={1.8} /><span>Pengaturan</span>
           </NavLink>
           <div className="sidebar__profile">
-            <Avatar name={settings.homeroomTeacher} />
-            <div><strong>{settings.homeroomTeacher.split(',')[0]}</strong><span>Wali Kelas {settings.className}</span></div>
-            <ChevronDown size={16} />
+            <Avatar name={profileName} />
+            <div><strong>{profileName}</strong><span>{profileRole}</span></div>
+            <button className="sidebar__logout" onClick={logout} aria-label="Keluar" title="Keluar"><LogOut size={16} /></button>
           </div>
           <small className="sidebar__version">© 2026 PRISMA. All rights reserved</small>
         </div>
