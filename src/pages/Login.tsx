@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { Navigate, useNavigate } from 'react-router-dom';
-import { AlertCircle, ArrowRight, Cloud, Database, Eye, EyeOff, FileText, GraduationCap, Layers, Lock, Server, ShieldCheck, UserRound, Users } from 'lucide-react';
+import { AlertCircle, ArrowRight, Eye, EyeOff, ShieldCheck, UserRound } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 import type { UserRole } from '../context/AuthContext';
 
@@ -51,16 +51,8 @@ export function Login() {
           <h2>Nilai tercatat.<br />Rapor <em>terarah.</em></h2>
           <p>Satu ruang untuk pengelolaan nilai, kokurikuler, dan rapor peserta didik.</p>
         </div>
-        <div className="login-icons" aria-hidden="true">
-          <span className="login-icons__tile"><Server size={34} /></span>
-          <span className="login-icons__tile"><Cloud size={34} /></span>
-          <span className="login-icons__tile"><ShieldCheck size={34} /></span>
-          <span className="login-icons__tile"><Users size={34} /></span>
-          <span className="login-icons__tile login-icons__tile--accent"><Database size={34} /></span>
-          <span className="login-icons__tile"><GraduationCap size={34} /></span>
-          <span className="login-icons__tile"><FileText size={34} /></span>
-          <span className="login-icons__tile"><Layers size={34} /></span>
-          <span className="login-icons__tile"><Lock size={34} /></span>
+        <div className="login-visual" aria-hidden="true">
+          <img src="/login-database.jpg" alt="" />
         </div>
         <small className="login-copyright">© 2026 PRISMA. All rights reserved</small>
       </section>
