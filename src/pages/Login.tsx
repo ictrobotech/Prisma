@@ -47,7 +47,7 @@ export function Login() {
           <div><strong>PRI<span>SMA</span></strong><small>SMP Labschool UNTAD Palu</small></div>
         </div>
         <div className="login-hero__content">
-          <span className="login-eyebrow">Ruang rapor digital</span>
+          <span className="login-eyebrow">Platform Rapor Induk Siswa Mandiri & Aktual</span>
           <h2>Nilai tercatat.<br />Rapor <em>terarah.</em></h2>
           <p>Satu ruang untuk pengelolaan nilai, kokurikuler, dan rapor peserta didik.</p>
         </div>
