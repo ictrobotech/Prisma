@@ -51,10 +51,35 @@ export function Login() {
           <h2>Nilai tercatat.<br />Rapor <em>terarah.</em></h2>
           <p>Satu ruang untuk pengelolaan nilai, kokurikuler, dan rapor peserta didik.</p>
         </div>
-        <div className="login-stack" aria-hidden="true">
-          <div className="login-stack__card login-stack__card--gold"><ClipboardPenLine size={18} /><span>Penilaian</span><strong>Input nilai</strong></div>
-          <div className="login-stack__card login-stack__card--light"><Shapes size={18} /><span>Kokurikuler</span><strong>Capaian murid</strong></div>
-          <div className="login-stack__card login-stack__card--mint"><FileText size={18} /><span>Rapor</span><strong>Cetak dan PDF</strong></div>
+        <div className="login-preview" aria-hidden="true">
+          <div className="login-preview__head">
+            <div><span>Progres rapor</span><strong>Ringkasan kelas</strong></div>
+            <em>Aktif</em>
+          </div>
+          <div className="login-preview__item">
+            <div className="login-preview__row">
+              <span className="login-preview__icon"><ClipboardPenLine size={17} /></span>
+              <div><strong>Penilaian</strong><small>Input nilai mata pelajaran</small></div>
+              <b>86%</b>
+            </div>
+            <div className="login-preview__bar"><i style={{ width: '86%' }} /></div>
+          </div>
+          <div className="login-preview__item">
+            <div className="login-preview__row">
+              <span className="login-preview__icon"><Shapes size={17} /></span>
+              <div><strong>Kokurikuler</strong><small>Capaian murid</small></div>
+              <b>72%</b>
+            </div>
+            <div className="login-preview__bar"><i style={{ width: '72%' }} /></div>
+          </div>
+          <div className="login-preview__item">
+            <div className="login-preview__row">
+              <span className="login-preview__icon"><FileText size={17} /></span>
+              <div><strong>Rapor</strong><small>Siap cetak dan PDF</small></div>
+              <b>64%</b>
+            </div>
+            <div className="login-preview__bar"><i style={{ width: '64%' }} /></div>
+          </div>
         </div>
         <small className="login-copyright">© 2026 PRISMA. All rights reserved</small>
       </section>
