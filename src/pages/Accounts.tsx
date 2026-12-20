@@ -15,6 +15,7 @@ export function Accounts() {
   const [formError, setFormError] = useState('');
   const [editingId, setEditingId] = useState<string | null>(null);
   const [showPassword, setShowPassword] = useState(false);
+  const [revealedIds, setRevealedIds] = useState<string[]>([]);
 
   const subjectName = (subjectId?: string) => subjects.find((subject) => subject.id === subjectId)?.name ?? '-';
   const activityName = (activityId?: string) => extraActivities.find((activity) => activity.id === activityId)?.name ?? '-';
@@ -45,6 +46,8 @@ export function Accounts() {
     resetForm();
   };
 
+  const togglePassword = (id: string) => setRevealedIds((current) => current.includes(id) ? current.filter((item) => item !== id) : [...current, id]);
+
   const deleteAccount = (id: string, name: string) => {
     if (!window.confirm(`Hapus akun ${name}?`)) return;
     removeAccount(id);
@@ -66,7 +69,12 @@ export function Accounts() {
                     <td><strong>{account.name}</strong></td>
                     <td>{getRoleLabel(account.role)}{account.role === 'pembina' && <small>{activityName(account.activityId)}</small>}</td>
                     <td>{account.username || '-'}</td>
-                    <td>{account.role === 'guru' || account.role === 'wali' ? <span className="account-password">{account.password}</span> : '-'}</td>
+                    <td>{account.role === 'guru' || account.role === 'wali' ? (
+                      <div className="row-actions">
+                        <span className="account-password">{revealedIds.includes(account.id) ? account.password : '••••••••'}</span>
+                        <button type="button" onClick={() => togglePassword(account.id)} title={revealedIds.includes(account.id) ? 'Sembunyikan password' : 'Tampilkan password'} aria-label={`${revealedIds.includes(account.id) ? 'Sembunyikan' : 'Tampilkan'} password ${account.name}`}>{revealedIds.includes(account.id) ? <EyeOff size={17} /> : <Eye size={17} />}</button>
+                      </div>
+                    ) : '-'}</td>
                     <td>{account.role === 'guru' ? subjectName(account.subjectId) : '-'}</td>
                     <td>
                       <div className="row-actions">
