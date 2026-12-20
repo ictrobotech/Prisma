@@ -1131,7 +1131,7 @@ svg { flex-shrink: 0; }
 .login-form-wrap { width: 100%; max-width: 420px; }
 .login-form-wrap h1 { margin-top: 12px; color: #0b1f3a; font-size: 36px; font-weight: 800; letter-spacing: -.8px; }
 .login-lead { margin-top: 10px; color: #5b6b80; font-size: 15px; line-height: 1.6; }
-.login-roles { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 26px; }
+.login-roles { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; margin-top: 26px; }
 .login-role { display: flex; align-items: center; gap: 10px; padding: 14px; border: 1px solid #dbe3ec; border-radius: 12px; color: #33465e; background: #fff; text-align: left; transition: .18s ease; }
 .login-role:hover { border-color: #b5c7dc; }
 .login-role strong { display: block; font-size: 14px; }

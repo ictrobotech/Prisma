@@ -12,6 +12,7 @@ import {
   TrendingUp,
 } from 'lucide-react';
 import { useApp } from '../context/AppContext';
+import { useAuth } from '../context/AuthContext';
 import { PageHeader } from '../components/UI';
 import { average, formatScore, getFinalGrade, getFormativeAverage, getSubjectNarrative, getSummativeAverage } from '../lib/calculations';
 import { getSummativeFields } from '../lib/assessments';
@@ -30,8 +31,10 @@ function ScoreInput({ value, onChange, label }: { value: Score; onChange: (value
 
 export function Assessments() {
   const { students, subjects, grades, setGrades, settings, showToast } = useApp();
-  const [subjectId, setSubjectId] = useState(subjects.find((subject) => subject.id === 'matematika')?.id ?? subjects[0]?.id ?? '');
-  const subject = subjects.find((item) => item.id === subjectId) ?? subjects[0];
+  const { session } = useAuth();
+  const visibleSubjects = session?.role === 'guru' ? subjects.filter((item) => item.id === session.subjectId) : subjects;
+  const [subjectId, setSubjectId] = useState(visibleSubjects.find((subject) => subject.id === 'matematika')?.id ?? visibleSubjects[0]?.id ?? '');
+  const subject = visibleSubjects.find((item) => item.id === subjectId) ?? visibleSubjects[0];
   const [mode, setMode] = useState<AssessmentMode>('formatif');
   const [draft, setDraft] = useState<Record<string, SubjectScore>>(() => Object.fromEntries(students.map((student) => [student.id, grades[student.id]?.[subjectId] ?? { formative: {}, summative: {} }])));
   const [dirty, setDirty] = useState(false);
@@ -104,7 +107,7 @@ export function Assessments() {
       <section className="subject-workspace card">
         <div className="subject-selector">
           <span className="subject-selector__icon" style={{ backgroundColor: `${subject.color}18`, color: subject.color }}><BookOpenCheck size={23} /></span>
-          <div><label htmlFor="subject-select">Mata Pelajaran</label><select id="subject-select" value={subject.id} onChange={(event) => changeSubject(event.target.value)}>{subjects.map((item) => <option key={item.id} value={item.id}>{item.name}</option>)}</select><span>Guru: {subject.teacher}</span></div>
+          <div><label htmlFor="subject-select">Mata Pelajaran</label><select id="subject-select" value={subject.id} onChange={(event) => changeSubject(event.target.value)}>{visibleSubjects.map((item) => <option key={item.id} value={item.id}>{item.name}</option>)}</select><span>Guru: {subject.teacher}</span></div>
         </div>
         <div className="subject-workspace__meta"><span>Kelas<strong>{settings.className}</strong></span><span>Fase<strong>{settings.phase}</strong></span><span>Semester<strong>{settings.semester}</strong></span><span>Tahun<strong>{settings.academicYear}</strong></span></div>
       </section>

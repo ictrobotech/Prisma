@@ -12,6 +12,8 @@ import {
   Trash2,
 } from 'lucide-react';
 import { useApp } from '../context/AppContext';
+import { useAuth } from '../context/AuthContext';
+import { getRoleLabel } from '../lib/access';
 import { EmptyState, Modal, PageHeader } from '../components/UI';
 import { getSummativeFields } from '../lib/assessments';
 
@@ -19,11 +21,13 @@ type EditorType = 'objective' | 'scope';
 interface EditorState { type: EditorType; index: number | null; value: string }
 
 export function Objectives() {
-  const { subjects, setSubjects, setGrades, showToast } = useApp();
-  const [subjectId, setSubjectId] = useState(subjects.find((subject) => subject.id === 'matematika')?.id ?? subjects[0]?.id ?? '');
+  const { subjects, setSubjects, setGrades, showToast, addArchive } = useApp();
+  const { session } = useAuth();
+  const visibleSubjects = session?.role === 'guru' ? subjects.filter((item) => item.id === session.subjectId) : subjects;
+  const [subjectId, setSubjectId] = useState(visibleSubjects.find((subject) => subject.id === 'matematika')?.id ?? visibleSubjects[0]?.id ?? '');
   const [tab, setTab] = useState<EditorType>('objective');
   const [editor, setEditor] = useState<EditorState | null>(null);
-  const subject = subjects.find((item) => item.id === subjectId) ?? subjects[0];
+  const subject = visibleSubjects.find((item) => item.id === subjectId) ?? visibleSubjects[0];
 
   if (!subject) return null;
 
@@ -67,6 +71,7 @@ export function Objectives() {
   const removeObjective = (index: number) => {
     const objective = subject.objectives[index];
     if (!window.confirm('Hapus tujuan pembelajaran ini? Nilai formatif pada TP tersebut juga akan dihapus.')) return;
+    addArchive({ kind: 'Tujuan Pembelajaran', title: objective.description, detail: `Mapel ${subject.shortName}`, deletedBy: session?.name ?? '-', role: session ? getRoleLabel(session.role) : '-' });
     setSubjects((current) => current.map((item) => item.id === subject.id ? { ...item, objectives: item.objectives.filter((_, itemIndex) => itemIndex !== index) } : item));
     setGrades((current) => Object.fromEntries(Object.entries(current).map(([studentId, studentGrades]) => {
       const score = studentGrades[subject.id];
@@ -80,6 +85,7 @@ export function Objectives() {
 
   const removeScope = (index: number) => {
     if (!window.confirm('Hapus lingkup materi ini? Urutan nilai sumatif materi lain akan disesuaikan.')) return;
+    addArchive({ kind: 'Lingkup Materi', title: subject.scopes[index], detail: `Mapel ${subject.shortName}`, deletedBy: session?.name ?? '-', role: session ? getRoleLabel(session.role) : '-' });
     setSubjects((current) => current.map((item) => item.id === subject.id ? { ...item, scopes: item.scopes.filter((_, itemIndex) => itemIndex !== index) } : item));
     setGrades((current) => Object.fromEntries(Object.entries(current).map(([studentId, studentGrades]) => {
       const score = studentGrades[subject.id];
@@ -104,8 +110,8 @@ export function Objectives() {
 
       <div className="objectives-layout">
         <aside className="card subject-list-card">
-          <div className="subject-list-card__header"><span>Mata Pelajaran</span><strong>{subjects.length}</strong></div>
-          <div className="subject-list">{subjects.map((item) => <button key={item.id} className={item.id === subject.id ? 'active' : ''} onClick={() => setSubjectId(item.id)}><i style={{ background: item.color }} /><div><strong>{item.name}</strong><span>{item.objectives.length} TP • {item.scopes.length} materi</span></div><ArrowRight size={15} /></button>)}</div>
+          <div className="subject-list-card__header"><span>Mata Pelajaran</span><strong>{visibleSubjects.length}</strong></div>
+          <div className="subject-list">{visibleSubjects.map((item) => <button key={item.id} className={item.id === subject.id ? 'active' : ''} onClick={() => setSubjectId(item.id)}><i style={{ background: item.color }} /><div><strong>{item.name}</strong><span>{item.objectives.length} TP • {item.scopes.length} materi</span></div><ArrowRight size={15} /></button>)}</div>
         </aside>
 
         <section className="card objectives-content">

@@ -16,6 +16,7 @@ import {
   migrateSubjects,
 } from '../data/demo';
 import type {
+  ArchiveEntry,
   CoGradeBook,
   ExtraGradeBook,
   ExtraNotes,
@@ -32,6 +33,8 @@ interface ToastMessage { id: number; message: string; tone: ToastTone }
 interface AppContextValue {
   students: Student[];
   setStudents: Dispatch<SetStateAction<Student[]>>;
+  archive: ArchiveEntry[];
+  addArchive: (entry: Omit<ArchiveEntry, 'id' | 'deletedAt'>) => void;
   subjects: Subject[];
   setSubjects: Dispatch<SetStateAction<Subject[]>>;
   grades: GradeBook;
@@ -82,6 +85,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
   const [extraGrades, setExtraGrades] = usePersistentState<ExtraGradeBook>('extra-grades', createDemoExtraGrades());
   const [extraNotes, setExtraNotes] = usePersistentState<ExtraNotes>('extra-notes', createDemoExtraNotes());
   const [reportInfo, setReportInfo] = usePersistentState<ReportInfoBook>('report-info', createDemoReportInfo());
+  const [archive, setArchive] = usePersistentState<ArchiveEntry[]>('archive', []);
   const [toast, setToast] = useState<ToastMessage | null>(null);
 
   const showToast = useCallback((message: string, tone: ToastTone = 'success') => {
@@ -89,6 +93,11 @@ export function AppProvider({ children }: { children: ReactNode }) {
   }, []);
 
   const dismissToast = useCallback(() => setToast(null), []);
+
+  const addArchive = useCallback((entry: Omit<ArchiveEntry, 'id' | 'deletedAt'>) => {
+    const now = new Date();
+    setArchive((current) => [{ ...entry, id: `${now.getTime()}-${current.length}`, deletedAt: now.toISOString() }, ...current]);
+  }, [setArchive]);
 
   const resetDemo = useCallback(() => {
     const demoStudents = createDemoStudents();
@@ -101,13 +110,16 @@ export function AppProvider({ children }: { children: ReactNode }) {
     setExtraGrades(demoExtraGrades);
     setExtraNotes(createDemoExtraNotes(demoStudents, demoExtraGrades));
     setReportInfo(createDemoReportInfo(demoStudents));
+    setArchive([]);
     showToast('Data demo berhasil dimuat ulang.');
-  }, [setStudents, setSubjects, setGrades, setSettings, setCoGrades, setExtraGrades, setExtraNotes, setReportInfo, showToast]);
+  }, [setStudents, setSubjects, setGrades, setSettings, setCoGrades, setExtraGrades, setExtraNotes, setReportInfo, setArchive, showToast]);
 
   return (
     <AppContext.Provider value={{
       students,
       setStudents,
+      archive,
+      addArchive,
       subjects,
       setSubjects,
       grades,

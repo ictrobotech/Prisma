@@ -17,11 +17,15 @@ import {
 } from 'lucide-react';
 import { Bar, BarChart, CartesianGrid, Cell, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts';
 import { useApp, coActivities, extraActivities } from '../context/AppContext';
+import { useAuth } from '../context/AuthContext';
+import { canAccess } from '../lib/access';
 import { average, formatScore, getClassRanking, getClassSubjectAverage, getGradeCompletion, getStudentAverage } from '../lib/calculations';
 import { Avatar } from '../components/UI';
 
 export function Dashboard() {
   const { students, subjects, grades, settings, coGrades, extraGrades } = useApp();
+  const { session } = useAuth();
+  const role = session?.role ?? 'wali';
   const navigate = useNavigate();
 
   const metrics = useMemo(() => {
@@ -66,7 +70,7 @@ export function Dashboard() {
           <h1>Selamat Datang, {teacherName}!</h1>
           <p>Satu ruang untuk memantau capaian, melengkapi asesmen, dan menyiapkan rapor kelas {settings.className}.</p>
           <div className="welcome-banner__actions">
-            <button className="button button--light" onClick={() => navigate('/nilai')}><ClipboardPenLine size={18} /> Lanjutkan Input Nilai <ArrowRight size={17} /></button>
+            {role !== 'admin' && <button className="button button--light" onClick={() => navigate('/nilai')}><ClipboardPenLine size={18} /> Lanjutkan Input Nilai <ArrowRight size={17} /></button>}
             <button className="button button--ghost-light" onClick={() => navigate('/rapor?tab=rekap')}>Lihat Rekap Kelas</button>
           </div>
         </div>
@@ -117,7 +121,7 @@ export function Dashboard() {
               { label: 'Nilai Intrakurikuler', value: metrics.completion, icon: ClipboardPenLine, path: '/nilai' },
               { label: 'Nilai Kokurikuler', value: metrics.coCompletion, icon: Shapes, path: '/kokurikuler' },
               { label: 'Ekstrakurikuler', value: metrics.extraCompletion, icon: Trophy, path: '/ekstrakurikuler' },
-            ].map((item) => (
+            ].filter((item) => canAccess(role, item.path)).map((item) => (
               <button key={item.label} onClick={() => navigate(item.path)} className="progress-item">
                 <span className="progress-item__icon"><item.icon size={18} /></span>
                 <div><div><strong>{item.label}</strong><span>{item.value}%</span></div><div className="progress-track"><i style={{ width: `${item.value}%` }} /></div></div>
@@ -128,6 +132,23 @@ export function Dashboard() {
           <button className="button button--primary button--full" onClick={() => navigate('/rapor')}><FileText size={17} /> Pratinjau Rapor</button>
         </article>
       </section>
+
+      {role === 'admin' && (
+        <section className="card">
+          <header className="card__header"><div><h2>Progres Input per Pengampu</h2><p>Kelengkapan nilai setiap mata pelajaran beserta guru pengampunya</p></div></header>
+          <div className="progress-list">
+            {subjects.map((subject) => {
+              const value = getGradeCompletion(students, [subject], grades);
+              return (
+                <div key={subject.id} className="progress-item">
+                  <span className="progress-item__icon"><BookOpenCheck size={18} /></span>
+                  <div><div><strong>{subject.shortName} • {subject.teacher}</strong><span>{value}%</span></div><div className="progress-track"><i style={{ width: `${value}%` }} /></div></div>
+                </div>
+              );
+            })}
+          </div>
+        </section>
+      )}
 
       <section className="dashboard-bottom-grid">
         <article className="card top-students-card">
@@ -149,7 +170,7 @@ export function Dashboard() {
           <header className="card__header"><div><h2>Aksi Cepat</h2></div></header>
           <div className="quick-actions">
             <button onClick={() => navigate('/siswa?baru=true')}><span className="quick-actions__icon quick-actions__icon--teal"><UsersRound size={20} /></span><div><strong>Tambah Murid</strong><small>Lengkapi data peserta didik</small></div><ArrowUpRight size={17} /></button>
-            <button onClick={() => navigate('/tujuan-pembelajaran')}><span className="quick-actions__icon quick-actions__icon--blue"><BookOpenCheck size={20} /></span><div><strong>Tujuan Pembelajaran</strong><small>Kelola tujuan pembelajaran dan lingkup materi</small></div><ArrowUpRight size={17} /></button>
+            {canAccess(role, '/tujuan-pembelajaran') && <button onClick={() => navigate('/tujuan-pembelajaran')}><span className="quick-actions__icon quick-actions__icon--blue"><BookOpenCheck size={20} /></span><div><strong>Tujuan Pembelajaran</strong><small>Kelola tujuan pembelajaran dan lingkup materi</small></div><ArrowUpRight size={17} /></button>}
             <button onClick={() => navigate('/rapor')}><span className="quick-actions__icon quick-actions__icon--amber"><FileText size={20} /></span><div><strong>Cetak Rapor</strong><small>Tinjau dan cetak hasil belajar</small></div><ArrowUpRight size={17} /></button>
           </div>
           <div className="quick-card__note"><Check size={16} /><span>Perubahan tersimpan otomatis di perangkat ini.</span></div>

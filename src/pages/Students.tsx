@@ -12,6 +12,9 @@ import {
   UsersRound,
 } from 'lucide-react';
 import { useApp } from '../context/AppContext';
+import { useAuth } from '../context/AuthContext';
+import { formatScore, getStudentAverage } from '../lib/calculations';
+import { getRoleLabel } from '../lib/access';
 import { Avatar, EmptyState, Modal, PageHeader } from '../components/UI';
 import { downloadCsv } from '../lib/download';
 import { getSummativeFields } from '../lib/assessments';
@@ -31,8 +34,10 @@ function TextField({ label, value, onChange, required = false, placeholder = '',
 
 export function Students() {
   const {
-    students, setStudents, subjects, setGrades, setCoGrades, setExtraGrades, setExtraNotes, setReportInfo, showToast,
+    students, setStudents, subjects, grades, setGrades, setCoGrades, setExtraGrades, setExtraNotes, setReportInfo, showToast, addArchive,
   } = useApp();
+  const { session } = useAuth();
+  const isSubjectTeacher = session?.role === 'guru';
   const [searchParams] = useSearchParams();
   const navigate = useNavigate();
   const [query, setQuery] = useState('');
@@ -98,6 +103,8 @@ export function Students() {
   const removeStudent = () => {
     if (!deleteTarget) return;
     const id = deleteTarget.id;
+    const average = getStudentAverage(id, subjects, grades);
+    addArchive({ kind: 'Data Murid', title: deleteTarget.name, detail: `NIS ${deleteTarget.nis} • Rata-rata ${formatScore(average)}`, deletedBy: session?.name ?? '-', role: session ? getRoleLabel(session.role) : '-' });
     setStudents((current) => current.filter((student) => student.id !== id));
     const removeEntry = <T,>(book: Record<string, T>) => {
       const next = { ...book };
@@ -128,7 +135,7 @@ export function Students() {
 
   return (
     <div>
-      <PageHeader eyebrow="Basis data peserta didik" title="Data Murid" description="Kelola identitas, data orang tua, dan kehadiran peserta didik dalam satu tempat." actions={<><button className="button button--secondary" onClick={exportStudents}><Download size={17} /> Ekspor CSV</button><button className="button button--primary" onClick={openAdd}><Plus size={18} /> Tambah Murid</button></>} />
+      <PageHeader eyebrow="Basis data peserta didik" title="Data Murid" description="Kelola identitas, data orang tua, dan kehadiran peserta didik dalam satu tempat." actions={<><button className="button button--secondary" onClick={exportStudents}><Download size={17} /> Ekspor CSV</button>{!isSubjectTeacher && <button className="button button--primary" onClick={openAdd}><Plus size={18} /> Tambah Murid</button>}</>} />
 
       <section className="mini-stats-grid">
         <div><span className="mini-stat-icon mini-stat-icon--teal"><UsersRound size={20} /></span><p>Total Murid<strong>{students.length}</strong></p></div>
@@ -158,7 +165,7 @@ export function Students() {
                   <td><span>{student.birthPlace}</span><span className="table-subtext">{formatDate(student.birthDate)}</span></td>
                   <td><span>{student.fatherName}</span><span className="table-subtext">{student.motherName}</span></td>
                   <td><div className="attendance-badges"><span title="Sakit">S {student.attendance.sick}</span><span title="Izin">I {student.attendance.permission}</span><span title="Tanpa Keterangan">A {student.attendance.absent}</span></div></td>
-                  <td><div className="row-actions"><button onClick={() => setDetail(student)} title="Lihat detail"><Eye size={17} /></button><button onClick={() => openEdit(student)} title="Edit Murid"><Pencil size={16} /></button><button className="danger" onClick={() => setDeleteTarget(student)} title="Hapus Murid"><Trash2 size={16} /></button></div></td>
+                  <td><div className="row-actions"><button onClick={() => setDetail(student)} title="Lihat detail"><Eye size={17} /></button>{!isSubjectTeacher && <><button onClick={() => openEdit(student)} title="Edit Murid"><Pencil size={16} /></button><button className="danger" onClick={() => setDeleteTarget(student)} title="Hapus Murid"><Trash2 size={16} /></button></>}</div></td>
                 </tr>
               ))}</tbody>
             </table>
@@ -193,7 +200,7 @@ export function Students() {
         </form>
       </Modal>
 
-      <Modal open={Boolean(detail)} onClose={() => setDetail(null)} title="Profil Peserta Didik" description="Data lengkap dan ringkasan kehadiran." wide footer={<div className="student-modal-actions"><button className="button button--secondary" onClick={() => { if (detail) { const current = detail; setDetail(null); openEdit(current); } }}><Pencil size={16} /> Edit Data</button><button className="button button--primary" onClick={() => detail && navigate(`/rapor?siswa=${detail.id}`)}><FileText size={17} /> Lihat Rapor</button></div>}>
+      <Modal open={Boolean(detail)} onClose={() => setDetail(null)} title="Profil Peserta Didik" description="Data lengkap dan ringkasan kehadiran." wide footer={isSubjectTeacher ? undefined : <div className="student-modal-actions"><button className="button button--secondary" onClick={() => { if (detail) { const current = detail; setDetail(null); openEdit(current); } }}><Pencil size={16} /> Edit Data</button><button className="button button--primary" onClick={() => detail && navigate(`/rapor?siswa=${detail.id}`)}><FileText size={17} /> Lihat Rapor</button></div>}>
         {detail && <div className="student-profile">
           <div className="student-profile__hero"><Avatar name={detail.name} size="large" /><div><h3>{detail.name}</h3><p>NIS {detail.nis} • NISN {detail.nisn}</p><span>{detail.gender === 'L' ? 'Laki-Laki' : 'Perempuan'} • {detail.religion}</span></div></div>
           <div className="profile-section"><h4>Identitas Pribadi</h4><dl><div><dt>Tempat, Tanggal Lahir</dt><dd>{detail.birthPlace}, {formatDate(detail.birthDate)}</dd></div><div><dt>Pendidikan Sebelumnya</dt><dd>{detail.previousSchool || '—'}</dd></div><div className="full"><dt>Alamat</dt><dd>{detail.address || '—'}</dd></div></dl></div>

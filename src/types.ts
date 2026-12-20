@@ -93,3 +93,13 @@ export interface ReportInfo {
 }
 
 export type ReportInfoBook = Record<string, ReportInfo>;
+
+export interface ArchiveEntry {
+  id: string;
+  deletedAt: string;
+  kind: string;
+  title: string;
+  detail: string;
+  deletedBy: string;
+  role: string;
+}

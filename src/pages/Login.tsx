@@ -1,12 +1,13 @@
 import { useEffect, useState } from 'react';
 import { Navigate, useNavigate } from 'react-router-dom';
-import { AlertCircle, ArrowRight, Eye, EyeOff, ShieldCheck, UserRound } from 'lucide-react';
+import { AlertCircle, ArrowRight, BookOpenCheck, Eye, EyeOff, ShieldCheck, UserRound } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 import type { UserRole } from '../context/AuthContext';
 
 const roles: { value: UserRole; label: string; description: string; icon: typeof ShieldCheck }[] = [
-  { value: 'admin', label: 'Admin', description: 'Kelola identitas, murid, dan rapor', icon: ShieldCheck },
-  { value: 'wali', label: 'Wali Kelas', description: 'Input nilai dan rapor kelas', icon: UserRound },
+  { value: 'admin', label: 'Admin', description: 'Kelola sekolah', icon: ShieldCheck },
+  { value: 'wali', label: 'Wali Kelas', description: 'Nilai dan rapor kelas', icon: UserRound },
+  { value: 'guru', label: 'Guru Mapel', description: 'Nilai dan tujuan mapel', icon: BookOpenCheck },
 ];
 
 export function Login() {

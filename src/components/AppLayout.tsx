@@ -1,48 +1,20 @@
 import { useEffect, useMemo, useState } from 'react';
-import { NavLink, Outlet, useLocation, useNavigate } from 'react-router-dom';
+import { Navigate, NavLink, Outlet, useLocation, useNavigate } from 'react-router-dom';
 import {
   Bell,
   ClipboardPenLine,
   Cloud,
   FileText,
-  LayoutDashboard,
-  ListChecks,
   Menu,
   LogOut,
-  School,
   Search,
-  Settings,
   Shapes,
-  Trophy,
-  UsersRound,
   X,
 } from 'lucide-react';
 import { useApp } from '../context/AppContext';
 import { useAuth } from '../context/AuthContext';
+import { canAccess, getBottomNavigation, getNavigation, getRoleLabel } from '../lib/access';
 import { Avatar, Logo, Modal, Toast } from './UI';
-
-const navigation = [
-  {
-    label: 'Ruang kerja', items: [
-      { to: '/dashboard', label: 'Dashboard', icon: LayoutDashboard },
-      { to: '/identitas', label: 'Identitas', icon: School },
-      { to: '/siswa', label: 'Data Murid', icon: UsersRound },
-    ],
-  },
-  {
-    label: 'Penilaian', items: [
-      { to: '/nilai', label: 'Input Nilai', icon: ClipboardPenLine },
-      { to: '/tujuan-pembelajaran', label: 'Tujuan & Materi', icon: ListChecks },
-      { to: '/kokurikuler', label: 'Kokurikuler', icon: Shapes },
-      { to: '/ekstrakurikuler', label: 'Ekstrakurikuler', icon: Trophy },
-    ],
-  },
-  {
-    label: 'Hasil belajar', items: [
-      { to: '/rapor', label: 'Rapor & Rekap', icon: FileText },
-    ],
-  },
-];
 
 const pageTitles: Record<string, string> = {
   '/dashboard': 'Dashboard',
@@ -53,11 +25,13 @@ const pageTitles: Record<string, string> = {
   '/kokurikuler': 'Kokurikuler',
   '/ekstrakurikuler': 'Ekstrakurikuler',
   '/rapor': 'Rapor & Rekap',
+  '/akun': 'Kelola Akun',
+  '/laporan': 'Laporan',
   '/pengaturan': 'Pengaturan',
 };
 
 export function AppLayout() {
-  const { students, settings, setSettings } = useApp();
+  const { students, settings, setSettings, subjects } = useApp();
   const { session, logout } = useAuth();
   const [sidebarOpen, setSidebarOpen] = useState(false);
   const [searchOpen, setSearchOpen] = useState(false);
@@ -96,8 +70,10 @@ export function AppLayout() {
     navigate(`/rapor?siswa=${studentId}`);
   };
 
-  const profileName = session?.role === 'admin' ? 'Administrator' : settings.homeroomTeacher.split(',')[0];
-  const profileRole = session?.role === 'admin' ? 'Admin sekolah' : `Wali Kelas ${settings.className}`;
+  const role = session?.role ?? 'wali';
+  const subjectName = subjects.find((subject) => subject.id === session?.subjectId)?.shortName;
+  const profileName = role === 'wali' ? settings.homeroomTeacher.split(',')[0] : session?.name ?? 'Pengguna';
+  const profileRole = role === 'wali' ? `Wali Kelas ${settings.className}` : role === 'guru' ? `Guru Mapel ${subjectName ?? ''}`.trim() : getRoleLabel(role);
 
   return (
     <div className="app-shell">
@@ -108,7 +84,7 @@ export function AppLayout() {
           <button className="sidebar__close" onClick={() => setSidebarOpen(false)} aria-label="Tutup menu"><X size={20} /></button>
         </div>
         <nav className="sidebar__nav" aria-label="Navigasi utama">
-          {navigation.map((section) => (
+          {getNavigation(role).map((section) => (
             <div className="nav-section" key={section.label}>
               <span className="nav-section__label">{section.label}</span>
               {section.items.map((item) => (
@@ -122,9 +98,11 @@ export function AppLayout() {
           ))}
         </nav>
         <div className="sidebar__bottom">
-          <NavLink to="/pengaturan" className={({ isActive }) => `nav-item ${isActive ? 'nav-item--active' : ''}`}>
-            <Settings size={19} strokeWidth={1.8} /><span>Pengaturan</span>
-          </NavLink>
+          {getBottomNavigation(role).map((item) => (
+            <NavLink key={item.to} to={item.to} className={({ isActive }) => `nav-item ${isActive ? 'nav-item--active' : ''}`}>
+              <item.icon size={19} strokeWidth={1.8} /><span>{item.label}</span>
+            </NavLink>
+          ))}
           <div className="sidebar__profile">
             <Avatar name={profileName} />
             <div><strong>{profileName}</strong><span>{profileRole}</span></div>
@@ -158,14 +136,14 @@ export function AppLayout() {
                   <div><strong>Notifikasi</strong><span>3 baru</span></div>
                   <button onClick={() => navigate('/nilai')}><span className="notice-icon notice-icon--amber"><ClipboardPenLine size={17} /></span><p><strong>Periksa kelengkapan nilai</strong><small>Beberapa asesmen masih belum terisi.</small></p></button>
                   <button onClick={() => navigate('/rapor')}><span className="notice-icon notice-icon--green"><FileText size={17} /></span><p><strong>Rapor siap ditinjau</strong><small>Pratinjau rapor kelas {settings.className} tersedia.</small></p></button>
-                  <button onClick={() => navigate('/kokurikuler')}><span className="notice-icon notice-icon--blue"><Shapes size={17} /></span><p><strong>Penilaian kokurikuler</strong><small>Pastikan seluruh capaian telah dilengkapi.</small></p></button>
+                  {canAccess(role, '/kokurikuler') && <button onClick={() => navigate('/kokurikuler')}><span className="notice-icon notice-icon--blue"><Shapes size={17} /></span><p><strong>Penilaian kokurikuler</strong><small>Pastikan seluruh capaian telah dilengkapi.</small></p></button>}
                 </div>
               )}
             </div>
             <button className="topbar__avatar" onClick={() => navigate('/pengaturan')} aria-label="Buka pengaturan profil"><Avatar name={settings.homeroomTeacher} size="small" /></button>
           </div>
         </header>
-        <main className="main-content"><Outlet /></main>
+        <main className="main-content">{canAccess(role, location.pathname) ? <Outlet /> : <Navigate to="/dashboard" replace />}</main>
       </div>
 
       <Modal open={searchOpen} onClose={() => setSearchOpen(false)} title="Pencarian cepat" description="Temukan siswa atau buka halaman yang Anda butuhkan.">
