@@ -286,6 +286,7 @@ svg { flex-shrink: 0; }
 .row-actions { display: flex; align-items: center; justify-content: flex-end; gap: 4px; }
 .accounts-table th:not(:first-child), .accounts-table td:not(:first-child) { text-align: center; }
 .accounts-table .row-actions { justify-content: center; }
+.accounts-table td small { display: block; margin-top: 3px; color: #646b75; font-size: 11px; }
 .row-actions button { display: grid; place-items: center; width: 29px; height: 29px; padding: 0; border: 1px solid transparent; border-radius: 7px; color: #727882; background: transparent; }
 .row-actions button:hover { color: var(--primary); border-color: #dce1e9; background: #f0f3f7; }
 .row-actions button.danger:hover { color: #bd4747; border-color: #f1dada; background: #fff4f4; }
@@ -542,7 +543,7 @@ svg { flex-shrink: 0; }
 .extra-activity__number { display: grid; place-items: center; width: 33px; height: 33px; border-radius: 9px; color: #8a682e; background: #fff3df; font-size: 9px; font-weight: 700; }
 .extra-activity__top > div { flex: 1; }
 .extra-activity__top h3 { color: #343d4b; font-size: 11px; }
-.extra-activity__top p { margin-top: 3px; color: #8d929a; font-size: 7px; }
+.extra-activity__top p { margin-top: 3px; color: #646b75; font-size: 11px; }
 .extra-activity__top > svg { color: #c4a875; }
 .extra-activity-grid .form-field + .form-field { margin-top: 11px; }
 .extra-activity-grid textarea { font-size: 9px; }
@@ -1133,7 +1134,7 @@ svg { flex-shrink: 0; }
 .login-form-wrap { width: 100%; max-width: 420px; }
 .login-form-wrap h1 { margin-top: 12px; color: #0b1f3a; font-size: 36px; font-weight: 800; letter-spacing: -.8px; }
 .login-lead { margin-top: 10px; color: #5b6b80; font-size: 15px; line-height: 1.6; }
-.login-roles { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; margin-top: 26px; }
+.login-roles { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; margin-top: 26px; }
 .login-role { display: flex; align-items: center; gap: 10px; padding: 14px; border: 1px solid #dbe3ec; border-radius: 12px; color: #33465e; background: #fff; text-align: left; transition: .18s ease; }
 .login-role:hover { border-color: #b5c7dc; }
 .login-role strong { display: block; font-size: 14px; }

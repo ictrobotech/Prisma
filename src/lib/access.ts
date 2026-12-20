@@ -1,7 +1,8 @@
 import { ClipboardPenLine, FileText, LayoutDashboard, ListChecks, ScrollText, School, Settings, Shapes, Trophy, UserCog, UsersRound } from 'lucide-react';
 import type { LucideIcon } from 'lucide-react';
 
-export type UserRole = 'admin' | 'wali' | 'guru' | 'pembina';
+export type UserRole = 'admin' | 'wali' | 'guru';
+export type AccountRole = UserRole | 'pembina';
 
 export interface NavItem { to: string; label: string; icon: LucideIcon }
 export interface NavSection { label: string; items: NavItem[] }
@@ -36,10 +37,6 @@ const navigationByRole: Record<UserRole, NavSection[]> = {
     { label: 'Penilaian', items: [scoring, objectives] },
     { label: 'Hasil belajar', items: [recap] },
   ],
-  pembina: [
-    { label: 'Ruang kerja', items: [dashboard] },
-    { label: 'Penilaian', items: [extraCurricular] },
-  ],
 };
 
 export function getNavigation(role: UserRole): NavSection[] {
@@ -56,6 +53,6 @@ export function canAccess(role: UserRole, pathname: string): boolean {
   return paths.includes(pathname);
 }
 
-export function getRoleLabel(role: UserRole): string {
+export function getRoleLabel(role: AccountRole): string {
   return { admin: 'Admin', wali: 'Wali Kelas', guru: 'Guru Mapel', pembina: 'Pembina Ekstrakurikuler' }[role];
 }

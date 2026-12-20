@@ -1,6 +1,7 @@
 import { useMemo, useState } from 'react';
 import { CheckCircle2, ChevronRight, Download, Search, Sparkles, Trophy } from 'lucide-react';
 import { extraActivities, useApp } from '../context/AppContext';
+import { useAuth } from '../context/AuthContext';
 import { PageHeader } from '../components/UI';
 import { downloadCsv } from '../lib/download';
 import { extraLevels, makeExtraDescription } from '../lib/narratives';
@@ -10,6 +11,8 @@ export function Extracurricular() {
   const { students, extraGrades, setExtraGrades, extraNotes, setExtraNotes, settings, showToast } = useApp();
   const [selectedStudentId, setSelectedStudentId] = useState(students[0]?.id ?? '');
   const [query, setQuery] = useState('');
+  const { accounts } = useAuth();
+  const tutorName = (activityId: string) => accounts.filter((account) => account.role === 'pembina' && account.activityId === activityId).map((account) => account.name).join(', ') || 'Pembina belum ditetapkan';
   const selectedStudent = students.find((student) => student.id === selectedStudentId) ?? students[0];
   const filteredStudents = useMemo(() => students.filter((student) => `${student.name} ${student.nisn}`.toLowerCase().includes(query.toLowerCase())), [students, query]);
   const assessedTotal = students.reduce((sum, student) => sum + extraActivities.filter((activity) => extraGrades[student.id]?.[activity.id]).length, 0);
@@ -51,7 +54,7 @@ export function Extracurricular() {
           <div className="extra-activity-grid">{extraActivities.map((activity, index) => {
             const level = extraGrades[selectedStudent.id]?.[activity.id] ?? '';
             const note = extraNotes[selectedStudent.id]?.[activity.id] ?? '';
-            return <article key={activity.id} className={level ? 'assessed' : ''}><div className="extra-activity__top"><span className="extra-activity__number">{String(index + 1).padStart(2, '0')}</span><div><h3>{activity.name}</h3><p>Ekstrakurikuler</p></div><Trophy size={18} /></div><label className="form-field"><span>Predikat</span><select value={level} onChange={(event) => updateLevel(activity.id, activity.name, event.target.value)}><option value="">Belum Dinilai</option>{extraLevels.map((item) => <option key={item}>{item}</option>)}</select></label>{level && <label className="form-field"><span>Keterangan / deskripsi</span><textarea rows={4} value={note} onChange={(event) => setExtraNotes((current) => ({ ...current, [selectedStudent.id]: { ...current[selectedStudent.id], [activity.id]: event.target.value } }))} /><small>Narasi otomatis dapat disesuaikan.</small></label>}</article>;
+            return <article key={activity.id} className={level ? 'assessed' : ''}><div className="extra-activity__top"><span className="extra-activity__number">{String(index + 1).padStart(2, '0')}</span><div><h3>{activity.name}</h3><p>{tutorName(activity.id)}</p></div><Trophy size={18} /></div><label className="form-field"><span>Predikat</span><select value={level} onChange={(event) => updateLevel(activity.id, activity.name, event.target.value)}><option value="">Belum Dinilai</option>{extraLevels.map((item) => <option key={item}>{item}</option>)}</select></label>{level && <label className="form-field"><span>Keterangan / deskripsi</span><textarea rows={4} value={note} onChange={(event) => setExtraNotes((current) => ({ ...current, [selectedStudent.id]: { ...current[selectedStudent.id], [activity.id]: event.target.value } }))} /><small>Narasi otomatis dapat disesuaikan.</small></label>}</article>;
           })}</div>
         </section>}
       </div>

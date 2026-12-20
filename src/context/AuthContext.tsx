@@ -1,11 +1,11 @@
 import { createContext, useCallback, useContext, useEffect, useState } from 'react';
 import type { ReactNode } from 'react';
-import type { UserRole } from '../lib/access';
+import type { AccountRole, UserRole } from '../lib/access';
 
 export type { UserRole } from '../lib/access';
 
 export interface AuthSession { role: UserRole; username: string; name: string; subjectId?: string }
-export interface Account { id: string; role: UserRole; name: string; username: string; password: string; subjectId?: string }
+export interface Account { id: string; role: AccountRole; name: string; username: string; password: string; subjectId?: string; activityId?: string }
 export type NewAccount = Omit<Account, 'id'>;
 
 interface AuthContextValue {
@@ -57,7 +57,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const login = useCallback((role: UserRole, username: string, password: string) => {
     const account = accounts.find((item) => item.role === role && item.username === username.trim() && item.password === password);
     if (!account) return false;
-    const nextSession: AuthSession = { role: account.role, username: account.username, name: account.name, subjectId: account.subjectId };
+    const nextSession: AuthSession = { role, username: account.username, name: account.name, subjectId: account.subjectId };
     localStorage.setItem(sessionKey, JSON.stringify(nextSession));
     setSession(nextSession);
     return true;
@@ -70,11 +70,17 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
   const addAccount = useCallback((account: NewAccount) => {
     const username = account.username.trim();
-    if (!account.name.trim() || !username || !account.password) return 'Nama, username, dan password wajib diisi.';
-    if (accounts.some((item) => item.username === username)) return 'Username sudah digunakan.';
-    if (account.role === 'guru' && !account.subjectId) return 'Pilih mata pelajaran untuk guru mapel.';
+    const isTutor = account.role === 'pembina';
+    if (!account.name.trim()) return isTutor ? 'Nama wajib diisi.' : 'Nama, username, dan password wajib diisi.';
+    if (isTutor) {
+      if (!account.activityId) return 'Pilih ekstrakurikuler untuk pembina.';
+    } else {
+      if (!username || !account.password) return 'Nama, username, dan password wajib diisi.';
+      if (accounts.some((item) => item.username === username)) return 'Username sudah digunakan.';
+      if (account.role === 'guru' && !account.subjectId) return 'Pilih mata pelajaran untuk guru mapel.';
+    }
     const id = `${account.role}-${Date.now()}`;
-    setAccounts((current) => [...current, { ...account, id, name: account.name.trim(), username }]);
+    setAccounts((current) => [...current, { ...account, id, name: account.name.trim(), username: isTutor ? '' : username, password: isTutor ? '' : account.password }]);
     return null;
   }, [accounts]);
 
