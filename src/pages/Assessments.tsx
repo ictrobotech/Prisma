@@ -13,7 +13,7 @@ import {
 import { useApp } from '../context/AppContext';
 import { useAuth } from '../context/AuthContext';
 import { PageHeader } from '../components/UI';
-import { average, formatScore, getFinalGrade, getFormativeAverage, getSubjectNarrative, getSummativeAverage } from '../lib/calculations';
+import { average, formatScore, getFormativeAverage, getSubjectNarrative, getSummativeAverage } from '../lib/calculations';
 import { getSummativeFields } from '../lib/assessments';
 import { downloadCsv } from '../lib/download';
 import type { Score, SubjectScore } from '../types';
@@ -33,7 +33,6 @@ export function Assessments() {
   const { session } = useAuth();
   const role = session?.role;
   const readOnly = role === 'wali';
-  const showFinalGrade = role === 'admin';
   const visibleSubjects = session?.role === 'guru' ? subjects.filter((item) => item.id === session.subjectId) : subjects;
   const [subjectId, setSubjectId] = useState(visibleSubjects.find((subject) => subject.id === 'matematika')?.id ?? visibleSubjects[0]?.id ?? '');
   const subject = visibleSubjects.find((item) => item.id === subjectId) ?? visibleSubjects[0];
@@ -138,9 +137,9 @@ export function Assessments() {
         <div className="table-scroll">
           <table className="data-table assessment-table">
             {mode === 'formatif' ? (
-              <thead><tr><th>No</th><th>Nama Murid</th>{subject.objectives.map((objective, index) => <th key={objective.id} title={objective.description}><span>TP {index + 1}</span><small>{objective.description}</small></th>)}<th>Rata-rata</th>{showFinalGrade && <th>Nilai akhir</th>}</tr></thead>
+              <thead><tr><th>No</th><th>Nama Murid</th>{subject.objectives.map((objective, index) => <th key={objective.id} title={objective.description}><span>TP {index + 1}</span><small>{objective.description}</small></th>)}<th>Rata-rata</th></tr></thead>
             ) : (
-              <thead><tr><th rowSpan={2}>No</th><th rowSpan={2}>Nama Murid</th>{subject.scopes.map((scope, index) => <th colSpan={2} key={scope} title={scope}>LM {index + 1}</th>)}<th colSpan={2} title="Sumatif Tengah Semester">STS</th><th colSpan={2} title="Sumatif Akhir Semester">SAS</th><th rowSpan={2}>Rata-rata</th>{showFinalGrade && <th rowSpan={2}>Nilai akhir</th>}</tr><tr>{summativeFields.map((field) => <th key={field.key} title={field.group}>{field.kind}</th>)}</tr></thead>
+              <thead><tr><th rowSpan={2}>No</th><th rowSpan={2}>Nama Murid</th>{subject.scopes.map((scope, index) => <th colSpan={2} key={scope} title={scope}>LM {index + 1}</th>)}<th colSpan={2} title="Sumatif Tengah Semester">STS</th><th colSpan={2} title="Sumatif Akhir Semester">SAS</th><th rowSpan={2}>Rata-rata</th></tr><tr>{summativeFields.map((field) => <th key={field.key} title={field.group}>{field.kind}</th>)}</tr></thead>
             )}
             <tbody>{students.map((student, index) => {
               const score = draft[student.id];
@@ -150,7 +149,6 @@ export function Assessments() {
                 <td><button className="assessment-student" onClick={() => setSelectedStudentId(student.id)}><div><strong>{student.name}</strong><span>{student.nisn}</span></div><ChevronRight size={14} /></button></td>
                 {activeFields.map((key) => <td key={key}><ScoreInput value={mode === 'formatif' ? score?.formative[key] ?? null : score?.summative[key] ?? null} onChange={(value) => updateScore(student.id, key, value)} label={`${student.name} — ${key}`} readOnly={readOnly} /></td>)}
                 <td><span className="average-badge">{formatScore(currentAverage)}</span></td>
-                {showFinalGrade && <td><strong className="final-score">{formatScore(getFinalGrade(score))}</strong></td>}
               </tr>;
             })}</tbody>
           </table>
