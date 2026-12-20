@@ -5,7 +5,6 @@ import {
   Check,
   ChevronRight,
   ClipboardPenLine,
-  Info,
   Save,
   Sparkles,
   TrendingDown,
@@ -21,8 +20,8 @@ import type { Score, SubjectScore } from '../types';
 
 type AssessmentMode = 'formatif' | 'sumatif';
 
-function ScoreInput({ value, onChange, label }: { value: Score; onChange: (value: Score) => void; label: string }) {
-  return <input className={`score-input ${value === null ? 'score-input--empty' : ''}`} type="number" min="0" max="100" step="1" inputMode="numeric" aria-label={label} value={value ?? ''} onChange={(event) => {
+function ScoreInput({ value, onChange, label, readOnly }: { value: Score; onChange: (value: Score) => void; label: string; readOnly: boolean }) {
+  return <input className={`score-input ${value === null ? 'score-input--empty' : ''}`} type="number" min="0" max="100" step="1" inputMode="numeric" aria-label={label} readOnly={readOnly} value={value ?? ''} onChange={(event) => {
     if (event.target.value === '') return onChange(null);
     const number = Number(event.target.value);
     if (Number.isFinite(number)) onChange(Math.min(100, Math.max(0, number)));
@@ -32,6 +31,9 @@ function ScoreInput({ value, onChange, label }: { value: Score; onChange: (value
 export function Assessments() {
   const { students, subjects, grades, setGrades, settings, showToast } = useApp();
   const { session } = useAuth();
+  const role = session?.role;
+  const readOnly = role === 'wali';
+  const showFinalGrade = role === 'admin';
   const visibleSubjects = session?.role === 'guru' ? subjects.filter((item) => item.id === session.subjectId) : subjects;
   const [subjectId, setSubjectId] = useState(visibleSubjects.find((subject) => subject.id === 'matematika')?.id ?? visibleSubjects[0]?.id ?? '');
   const subject = visibleSubjects.find((item) => item.id === subjectId) ?? visibleSubjects[0];
@@ -100,9 +102,12 @@ export function Assessments() {
     showToast('Daftar nilai berhasil diekspor.');
   };
 
+  const pageTitle = role === 'guru' ? 'Input Nilai' : 'Nilai';
+  const pageDescription = role === 'guru' ? 'Masukkan asesmen per tujuan pembelajaran dengan perhitungan nilai akhir otomatis.' : role === 'wali' ? 'Lihat nilai asesmen per tujuan pembelajaran yang diinput oleh guru mapel.' : 'Edit nilai asesmen per tujuan pembelajaran yang diinput oleh guru mapel.';
+
   return (
     <div>
-      <PageHeader eyebrow="Asesmen intrakurikuler" title="Input Nilai" description="Masukkan asesmen per tujuan pembelajaran dengan perhitungan nilai akhir otomatis." actions={<><button className="button button--secondary" onClick={exportGrades}><ArrowDownToLine size={17} /> Ekspor</button><button className="button button--primary" onClick={saveGrades} disabled={!dirty}><Save size={17} /> {dirty ? 'Simpan Nilai' : 'Tersimpan'}</button></>} />
+      <PageHeader eyebrow="Asesmen intrakurikuler" title={pageTitle} description={pageDescription} actions={<><button className="button button--secondary" onClick={exportGrades}><ArrowDownToLine size={17} /> Ekspor</button>{!readOnly && <button className="button button--primary" onClick={saveGrades} disabled={!dirty}><Save size={17} /> {dirty ? 'Simpan Nilai' : 'Tersimpan'}</button>}</>} />
 
       <section className="subject-workspace card">
         <div className="subject-selector">
@@ -116,7 +121,6 @@ export function Assessments() {
         <div><span>Rata-rata {mode}</span><strong>{formatScore(metrics.average)}</strong><small>dari skala 100</small></div>
         <div><span>Nilai tertinggi</span><strong>{formatScore(metrics.highest)}</strong><small>Rata-Rata Per Murid</small></div>
         <div><span>Kelengkapan asesmen</span><strong>{metrics.completion}%</strong><small>{activeFields.length} Komponen Per Murid</small></div>
-        <div className="assessment-formula"><Info size={19} /><p><strong>Aturan Nilai Akhir</strong><span>(Rata-Rata Formatif + Rata-Rata Sumatif) ÷ 2</span></p></div>
       </section>
 
       <section className="card table-card assessment-card">
@@ -125,7 +129,7 @@ export function Assessments() {
             <button className={mode === 'formatif' ? 'active' : ''} onClick={() => setMode('formatif')}><ClipboardPenLine size={17} /> Asesmen Formatif<span>{subject.objectives.length} TP</span></button>
             <button className={mode === 'sumatif' ? 'active' : ''} onClick={() => setMode('sumatif')}><Check size={17} /> Asesmen Sumatif<span>{summativeFields.length} Nilai</span></button>
           </div>
-          <span className="autosave-note"><i className={dirty ? 'unsaved' : ''} />{dirty ? 'Ada perubahan belum disimpan' : 'Seluruh perubahan telah disimpan'}</span>
+          <span className="autosave-note"><i className={dirty ? 'unsaved' : ''} />{readOnly ? 'Mode lihat: nilai diubah oleh guru mapel' : dirty ? 'Ada perubahan belum disimpan' : 'Seluruh perubahan telah disimpan'}</span>
         </div>
         <div className="assessment-context">
           <p>{mode === 'formatif' ? 'Nilai per tujuan pembelajaran. Arahkan kursor ke judul TP untuk melihat deskripsi.' : 'Setiap lingkup materi memiliki asesmen tes dan non tes, termasuk Sumatif Tengah Semester (STS) dan Sumatif Akhir Semester (SAS).'}</p>
@@ -134,9 +138,9 @@ export function Assessments() {
         <div className="table-scroll">
           <table className="data-table assessment-table">
             {mode === 'formatif' ? (
-              <thead><tr><th>No</th><th>Nama Murid</th>{subject.objectives.map((objective, index) => <th key={objective.id} title={objective.description}><span>TP {index + 1}</span><small>{objective.description}</small></th>)}<th>Rata-rata</th><th>Nilai akhir</th></tr></thead>
+              <thead><tr><th>No</th><th>Nama Murid</th>{subject.objectives.map((objective, index) => <th key={objective.id} title={objective.description}><span>TP {index + 1}</span><small>{objective.description}</small></th>)}<th>Rata-rata</th>{showFinalGrade && <th>Nilai akhir</th>}</tr></thead>
             ) : (
-              <thead><tr><th rowSpan={2}>No</th><th rowSpan={2}>Nama Murid</th>{subject.scopes.map((scope, index) => <th colSpan={2} key={scope} title={scope}>LM {index + 1}</th>)}<th colSpan={2} title="Sumatif Tengah Semester">STS</th><th colSpan={2} title="Sumatif Akhir Semester">SAS</th><th rowSpan={2}>Rata-rata</th><th rowSpan={2}>Nilai akhir</th></tr><tr>{summativeFields.map((field) => <th key={field.key} title={field.group}>{field.kind}</th>)}</tr></thead>
+              <thead><tr><th rowSpan={2}>No</th><th rowSpan={2}>Nama Murid</th>{subject.scopes.map((scope, index) => <th colSpan={2} key={scope} title={scope}>LM {index + 1}</th>)}<th colSpan={2} title="Sumatif Tengah Semester">STS</th><th colSpan={2} title="Sumatif Akhir Semester">SAS</th><th rowSpan={2}>Rata-rata</th>{showFinalGrade && <th rowSpan={2}>Nilai akhir</th>}</tr><tr>{summativeFields.map((field) => <th key={field.key} title={field.group}>{field.kind}</th>)}</tr></thead>
             )}
             <tbody>{students.map((student, index) => {
               const score = draft[student.id];
@@ -144,9 +148,9 @@ export function Assessments() {
               return <tr key={student.id} className={selectedStudent?.id === student.id ? 'row-selected' : ''}>
                 <td className="muted">{index + 1}</td>
                 <td><button className="assessment-student" onClick={() => setSelectedStudentId(student.id)}><div><strong>{student.name}</strong><span>{student.nisn}</span></div><ChevronRight size={14} /></button></td>
-                {activeFields.map((key) => <td key={key}><ScoreInput value={mode === 'formatif' ? score?.formative[key] ?? null : score?.summative[key] ?? null} onChange={(value) => updateScore(student.id, key, value)} label={`${student.name} — ${key}`} /></td>)}
+                {activeFields.map((key) => <td key={key}><ScoreInput value={mode === 'formatif' ? score?.formative[key] ?? null : score?.summative[key] ?? null} onChange={(value) => updateScore(student.id, key, value)} label={`${student.name} — ${key}`} readOnly={readOnly} /></td>)}
                 <td><span className="average-badge">{formatScore(currentAverage)}</span></td>
-                <td><strong className="final-score">{formatScore(getFinalGrade(score))}</strong></td>
+                {showFinalGrade && <td><strong className="final-score">{formatScore(getFinalGrade(score))}</strong></td>}
               </tr>;
             })}</tbody>
           </table>

@@ -11,6 +11,7 @@ const dashboard: NavItem = { to: '/dashboard', label: 'Dashboard', icon: LayoutD
 const identity: NavItem = { to: '/identitas', label: 'Identitas', icon: School };
 const students: NavItem = { to: '/siswa', label: 'Data Murid', icon: UsersRound };
 const scoring: NavItem = { to: '/nilai', label: 'Input Nilai', icon: ClipboardPenLine };
+const valueMenu: NavItem = { to: '/nilai', label: 'Nilai', icon: ClipboardPenLine };
 const objectives: NavItem = { to: '/tujuan-pembelajaran', label: 'Tujuan & Materi', icon: ListChecks };
 const coCurricular: NavItem = { to: '/kokurikuler', label: 'Kokurikuler', icon: Shapes };
 const extraCurricular: NavItem = { to: '/ekstrakurikuler', label: 'Ekstrakurikuler', icon: Trophy };
@@ -23,13 +24,13 @@ const settings: NavItem = { to: '/pengaturan', label: 'Pengaturan', icon: Settin
 const navigationByRole: Record<UserRole, NavSection[]> = {
   admin: [
     { label: 'Ruang kerja', items: [dashboard, identity, students] },
-    { label: 'Penilaian', items: [objectives] },
+    { label: 'Penilaian', items: [valueMenu, objectives] },
     { label: 'Hasil belajar', items: [report] },
     { label: 'Administrasi', items: [accounts, archive] },
   ],
   wali: [
     { label: 'Ruang kerja', items: [dashboard, students] },
-    { label: 'Penilaian', items: [scoring, coCurricular, extraCurricular] },
+    { label: 'Penilaian', items: [valueMenu, coCurricular, extraCurricular] },
     { label: 'Hasil belajar', items: [report] },
   ],
   guru: [

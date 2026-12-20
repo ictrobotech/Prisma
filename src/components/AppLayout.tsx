@@ -21,7 +21,7 @@ const pageTitles: Record<string, string> = {
   '/dashboard': 'Dashboard',
   '/identitas': 'Identitas',
   '/siswa': 'Data Murid',
-  '/nilai': 'Input Nilai',
+  '/nilai': 'Nilai',
   '/tujuan-pembelajaran': 'Tujuan & Materi',
   '/kokurikuler': 'Kokurikuler',
   '/ekstrakurikuler': 'Ekstrakurikuler',
@@ -31,7 +31,11 @@ const pageTitles: Record<string, string> = {
   '/pengaturan': 'Pengaturan',
 };
 
-const getPageTitle = (role: UserRole, pathname: string) => (role === 'guru' && pathname === '/rapor' ? 'Rekap Nilai' : pageTitles[pathname]);
+const getPageTitle = (role: UserRole, pathname: string) => {
+  if (role === 'guru' && pathname === '/rapor') return 'Rekap Nilai';
+  if (role === 'guru' && pathname === '/nilai') return 'Input Nilai';
+  return pageTitles[pathname];
+};
 
 export function AppLayout() {
   const { students, settings, setSettings, subjects } = useApp();

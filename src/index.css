@@ -284,6 +284,7 @@ svg { flex-shrink: 0; }
 .table-code { color: #404853; font-size: 10px; font-weight: 600; }
 .table-subtext { margin-top: 4px; color: #8b9098; font-size: 8px; }
 .row-actions { display: flex; align-items: center; justify-content: flex-end; gap: 4px; }
+.accounts-layout { display: grid; gap: 22px; }
 .accounts-table th:not(:first-child), .accounts-table td:not(:first-child) { text-align: center; }
 .accounts-table .row-actions { justify-content: center; }
 .accounts-table td small { display: block; margin-top: 3px; color: #646b75; font-size: 11px; }
@@ -363,7 +364,7 @@ svg { flex-shrink: 0; }
 .subject-workspace__meta { display: flex; align-items: center; }
 .subject-workspace__meta > span { min-width: 75px; padding: 0 16px; border-left: 1px solid var(--border); color: #8b9098; font-size: 8px; text-align: center; }
 .subject-workspace__meta strong { display: block; margin-top: 4px; color: #404853; font-size: 10px; }
-.assessment-summary { display: grid; grid-template-columns: repeat(3, minmax(120px, .65fr)) minmax(260px, 1.35fr); gap: 12px; margin-bottom: 14px; }
+.assessment-summary { display: grid; grid-template-columns: repeat(3, minmax(120px, 1fr)); gap: 12px; margin-bottom: 14px; }
 .assessment-summary > div { padding: 14px 16px; border: 1px solid var(--border); border-radius: 11px; background: #fff; text-align: center; }
 .assessment-summary > div > span, .assessment-summary > div > strong, .assessment-summary > div > small { display: block; }
 .assessment-summary > div > span { color: #7e848c; font-size: 8px; text-transform: capitalize; }
