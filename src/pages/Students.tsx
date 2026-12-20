@@ -16,7 +16,7 @@ import { useAuth } from '../context/AuthContext';
 import { formatScore, getStudentAverage } from '../lib/calculations';
 import { getRoleLabel } from '../lib/access';
 import { Avatar, EmptyState, Modal, PageHeader } from '../components/UI';
-import { downloadCsv } from '../lib/download';
+import { downloadExcel } from '../lib/download';
 import { getSummativeFields } from '../lib/assessments';
 import type { Student } from '../types';
 
@@ -38,6 +38,7 @@ export function Students() {
   } = useApp();
   const { session } = useAuth();
   const isSubjectTeacher = session?.role === 'guru';
+  const isWali = session?.role === 'wali';
   const [searchParams] = useSearchParams();
   const navigate = useNavigate();
   const [query, setQuery] = useState('');
@@ -122,11 +123,11 @@ export function Students() {
   };
 
   const exportStudents = () => {
-    downloadCsv(`data-siswa-${new Date().toISOString().slice(0, 10)}.csv`, [
+    downloadExcel(`data-siswa-${new Date().toISOString().slice(0, 10)}.xlsx`, [
       ['No', 'NIS', 'NISN', 'Nama Peserta Didik', 'L/P', 'Tempat Lahir', 'Tanggal Lahir', 'Agama', 'Pendidikan Sebelumnya', 'Alamat', 'Nama Ayah', 'Nama Ibu', 'Pekerjaan Ayah', 'Pekerjaan Ibu', 'No. Telepon Ortu / Wali', 'Sakit', 'Izin', 'Tanpa Keterangan'],
       ...filteredStudents.map((student, index) => [index + 1, student.nis, student.nisn, student.name, student.gender, student.birthPlace, student.birthDate, student.religion, student.previousSchool, student.address, student.fatherName, student.motherName, student.fatherJob, student.motherJob, student.parentPhone, student.attendance.sick, student.attendance.permission, student.attendance.absent]),
-    ]);
-    showToast('Data murid berhasil diekspor ke CSV.');
+    ], 'Data Murid');
+    showToast('Data murid berhasil diekspor ke Excel.');
   };
 
   const formatDate = (date: string) => date ? new Intl.DateTimeFormat('id-ID', { day: 'numeric', month: 'short', year: 'numeric' }).format(new Date(`${date}T00:00:00`)) : '—';
@@ -135,7 +136,7 @@ export function Students() {
 
   return (
     <div>
-      <PageHeader eyebrow="Basis data peserta didik" title="Data Murid" description="Kelola identitas, data orang tua, dan kehadiran peserta didik dalam satu tempat." actions={<><button className="button button--secondary" onClick={exportStudents}><Download size={17} /> Ekspor CSV</button>{!isSubjectTeacher && <button className="button button--primary" onClick={openAdd}><Plus size={18} /> Tambah Murid</button>}</>} />
+      <PageHeader eyebrow="Basis data peserta didik" title="Data Murid" description="Kelola identitas, data orang tua, dan kehadiran peserta didik dalam satu tempat." actions={<>{!isWali && <button className="button button--secondary" onClick={exportStudents}><Download size={17} /> Ekspor Excel</button>}{!isSubjectTeacher && <button className="button button--primary" onClick={openAdd}><Plus size={18} /> Tambah Murid</button>}</>} />
 
       <section className="mini-stats-grid">
         <div><span className="mini-stat-icon mini-stat-icon--teal"><UsersRound size={20} /></span><p>Total Murid<strong>{students.length}</strong></p></div>

@@ -1,14 +1,13 @@
 import { useMemo, useState } from 'react';
-import { CheckCircle2, ChevronRight, Download, Search, Sparkles, Trophy } from 'lucide-react';
+import { CheckCircle2, ChevronRight, Search, Sparkles, Trophy } from 'lucide-react';
 import { extraActivities, useApp } from '../context/AppContext';
 import { useAuth } from '../context/AuthContext';
 import { PageHeader } from '../components/UI';
-import { downloadCsv } from '../lib/download';
 import { extraLevels, makeExtraDescription } from '../lib/narratives';
 import type { ExtraLevel } from '../types';
 
 export function Extracurricular() {
-  const { students, extraGrades, setExtraGrades, extraNotes, setExtraNotes, settings, showToast } = useApp();
+  const { students, extraGrades, setExtraGrades, extraNotes, setExtraNotes, settings } = useApp();
   const [selectedStudentId, setSelectedStudentId] = useState(students[0]?.id ?? '');
   const [query, setQuery] = useState('');
   const { accounts } = useAuth();
@@ -24,17 +23,9 @@ export function Extracurricular() {
     setExtraNotes((current) => ({ ...current, [selectedStudent.id]: { ...current[selectedStudent.id], [activityId]: level ? makeExtraDescription(selectedStudent.name, activityName, level) : '' } }));
   };
 
-  const exportExtra = () => {
-    downloadCsv('penilaian-ekstrakurikuler.csv', [
-      ['No', 'NIS', 'NISN', 'Nama Murid', ...extraActivities.flatMap((activity) => [`${activity.name} - Predikat`, `${activity.name} - Keterangan`])],
-      ...students.map((student, index) => [index + 1, student.nis, student.nisn, student.name, ...extraActivities.flatMap((activity) => [extraGrades[student.id]?.[activity.id] ?? '', extraNotes[student.id]?.[activity.id] ?? ''])]),
-    ]);
-    showToast('Penilaian ekstrakurikuler berhasil diekspor.');
-  };
-
   return (
     <div>
-      <PageHeader eyebrow="Pengembangan minat dan bakat" title="Ekstrakurikuler" description="Catat partisipasi, predikat, dan keterangan kegiatan untuk setiap peserta didik." actions={<button className="button button--secondary" onClick={exportExtra}><Download size={17} /> Ekspor CSV</button>} />
+      <PageHeader eyebrow="Pengembangan minat dan bakat" title="Ekstrakurikuler" description="Catat partisipasi, predikat, dan keterangan kegiatan untuk setiap peserta didik." />
 
       <section className="extra-summary card"><div><span className="extra-summary__icon"><Trophy size={24} /></span><div><small>Pembinaan Kegiatan</small><h2>Kelas {settings.className}</h2><p>Semester {settings.semester} • {settings.academicYear}</p></div></div><div className="extra-summary__stats"><span><strong>{extraActivities.length}</strong>Kegiatan</span><span><strong>{students.length}</strong>Murid</span><span><strong>{assessedTotal}</strong>Penilaian Terisi</span></div><span className="autosave-note"><i />Tersimpan otomatis</span></section>
 

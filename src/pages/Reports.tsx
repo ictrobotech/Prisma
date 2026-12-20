@@ -1,15 +1,15 @@
 import { useMemo } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import { BookOpen, Check, Download, FileCheck2, FileText, Printer, Trophy } from 'lucide-react';
-import { coActivities, extraActivities, useApp } from '../context/AppContext';
+import { extraActivities, useApp } from '../context/AppContext';
 import { useAuth } from '../context/AuthContext';
 import { ReportCover } from '../components/ReportCover';
 import { Avatar, PageHeader } from '../components/UI';
 import { average, formatScore, getClassRanking, getClassSubjectAverage, getFinalGrade, getFormativeAverage, getStudentAverage, getSubjectNarrative, getSummativeAverage } from '../lib/calculations';
-import { downloadCsv } from '../lib/download';
+import { downloadExcel } from '../lib/download';
 
 export function Reports() {
-  const { students, subjects, grades, settings, coGrades, extraGrades, extraNotes, reportInfo, setReportInfo, showToast } = useApp();
+  const { students, subjects, grades, settings, coGrades, extraGrades, extraNotes, reportInfo, setReportInfo, showToast, coActivities } = useApp();
   const { session } = useAuth();
   const isSubjectTeacher = session?.role === 'guru';
   const visibleSubjects = isSubjectTeacher ? subjects.filter((subject) => subject.id === session?.subjectId) : subjects;
@@ -41,20 +41,20 @@ export function Reports() {
   };
 
   const exportRecap = () => {
-    downloadCsv(`rekap-nilai-${settings.className.replaceAll(' ', '-')}.csv`, [
+    downloadExcel(`rekap-nilai-${settings.className.replaceAll(' ', '-')}.xlsx`, [
       ['No', 'Nama Murid', ...(isSubjectTeacher ? ['Rata-rata Formatif', 'Rata-rata Sumatif'] : []), ...visibleSubjects.map((subject) => (isSubjectTeacher ? 'Nilai Akhir' : subject.name)), ...(isSubjectTeacher ? [] : ['Jumlah', 'Capaian Kelas'])],
       ...students.map((student, index) => {
         const row = rankMap.get(student.id);
         return [index + 1, student.name, ...(isSubjectTeacher ? [getFormativeAverage(grades[student.id]?.[teacherSubjectId]), getSummativeAverage(grades[student.id]?.[teacherSubjectId])] : []), ...visibleSubjects.map((subject) => getFinalGrade(grades[student.id]?.[subject.id])), ...(isSubjectTeacher ? [] : [row?.total, row?.rank])];
       }),
       ['', 'RATA-RATA', ...(isSubjectTeacher ? [formativeAverage, summativeAverage] : []), ...visibleSubjects.map((subject) => getClassSubjectAverage(subject.id, students, grades)), ...(isSubjectTeacher ? [] : [average(ranking.map((row) => row.total).filter((total) => total > 0)), ''])],
-    ]);
+    ], 'Rekap Nilai');
     showToast('Rekap nilai kelas berhasil diekspor.');
   };
 
   return (
     <div className="reports-page">
-      <PageHeader eyebrow="Dokumen hasil belajar" title={isSubjectTeacher ? 'Rekap Nilai' : 'Rapor & Rekap Nilai'} description={isSubjectTeacher ? 'Tinjau rekap nilai mapel yang diampu sebelum dicetak.' : 'Tinjau dokumen rapor per siswa atau rekap capaian seluruh kelas sebelum dicetak.'} actions={<>{activeTab === 'rekap' && <button className="button button--secondary" onClick={exportRecap}><Download size={17} /> Ekspor CSV</button>}<button className="button button--primary" onClick={() => window.print()}><Printer size={17} /> Cetak / Simpan PDF</button></>} />
+      <PageHeader eyebrow="Dokumen hasil belajar" title={isSubjectTeacher ? 'Rekap Nilai' : 'Rapor & Rekap Nilai'} description={isSubjectTeacher ? 'Tinjau rekap nilai mapel yang diampu sebelum dicetak.' : 'Tinjau dokumen rapor per siswa atau rekap capaian seluruh kelas sebelum dicetak.'} actions={<>{activeTab === 'rekap' && <button className="button button--secondary" onClick={exportRecap}><Download size={17} /> Ekspor Excel</button>}<button className="button button--primary" onClick={() => window.print()}><Printer size={17} /> Cetak / Simpan PDF</button></>} />
 
       <section className="report-toolbar card">
         <div className="segmented-tabs report-tabs">{!isSubjectTeacher && <><button className={activeTab === 'cover' ? 'active' : ''} onClick={() => changeTab('cover')}><BookOpen size={17} /> Cover Rapor</button><button className={activeTab === 'rapor' ? 'active' : ''} onClick={() => changeTab('rapor')}><FileText size={17} /> Rapor Murid</button></>}<button className={activeTab === 'rekap' ? 'active' : ''} onClick={() => changeTab('rekap')}><FileCheck2 size={17} /> Rekap Nilai</button></div>

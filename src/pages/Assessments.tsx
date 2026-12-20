@@ -16,7 +16,7 @@ import { useAuth } from '../context/AuthContext';
 import { PageHeader } from '../components/UI';
 import { average, formatScore, getFormativeAverage, getSubjectNarrative, getSummativeAverage } from '../lib/calculations';
 import { getSummativeFields } from '../lib/assessments';
-import { downloadCsv } from '../lib/download';
+import { downloadExcel } from '../lib/download';
 import type { Score, SubjectScore } from '../types';
 
 type AssessmentMode = 'formatif' | 'sumatif';
@@ -30,7 +30,7 @@ function ScoreInput({ value, onChange, label, readOnly }: { value: Score; onChan
 }
 
 export function Assessments() {
-  const { students, subjects, grades, setGrades, settings, showToast } = useApp();
+  const { students, subjects, grades, setGrades, settings, showToast, archiveSubjectGrades } = useApp();
   const { session } = useAuth();
   const role = session?.role;
   const readOnly = role === 'wali';
@@ -85,20 +85,21 @@ export function Assessments() {
 
   const saveGrades = () => {
     setGrades((current) => ({ ...current, ...Object.fromEntries(Object.entries(draft).map(([studentId, score]) => [studentId, { ...current[studentId], [subject.id]: score }])) }));
+    archiveSubjectGrades(subject.id, draft);
     setDirty(false);
     showToast(`Nilai ${subject.name} berhasil disimpan.`);
   };
 
   const exportGrades = () => {
     const headers = mode === 'formatif' ? subject.objectives.map((_, index) => `TP ${index + 1}`) : summativeFields.map((field) => `${field.label} ${field.kind}`);
-    downloadCsv(`nilai-${mode}-${subject.id}.csv`, [
+    downloadExcel(`nilai-${mode}-${subject.id}.xlsx`, [
       ['No', 'NIS', 'NISN', 'Nama Murid', ...headers, 'Rata-rata'],
       ...students.map((student, index) => {
         const score = draft[student.id];
         const values = activeFields.map((key) => mode === 'formatif' ? score?.formative[key] : score?.summative[key]);
         return [index + 1, student.nis, student.nisn, student.name, ...values, mode === 'formatif' ? getFormativeAverage(score) : getSummativeAverage(score)];
       }),
-    ]);
+    ], mode === 'formatif' ? 'Nilai Formatif' : 'Nilai Sumatif');
     showToast('Daftar nilai berhasil diekspor.');
   };
 
@@ -122,7 +123,7 @@ export function Assessments() {
 
   return (
     <div>
-      <PageHeader eyebrow="Asesmen intrakurikuler" title={pageTitle} description={pageDescription} actions={<><button className="button button--secondary" onClick={exportGrades}><ArrowDownToLine size={17} /> Ekspor</button>{!readOnly && <button className="button button--primary" onClick={saveGrades} disabled={!dirty}><Save size={17} /> {dirty ? 'Simpan Nilai' : 'Tersimpan'}</button>}</>} />
+      <PageHeader eyebrow="Asesmen intrakurikuler" title={pageTitle} description={pageDescription} actions={readOnly ? undefined : <><button className="button button--secondary" onClick={exportGrades}><ArrowDownToLine size={17} /> Ekspor Excel</button><button className="button button--primary" onClick={saveGrades} disabled={!dirty}><Save size={17} /> {dirty ? 'Simpan Nilai' : 'Tersimpan'}</button></>} />
 
       <section className="subject-workspace card">
         <div className="subject-selector">

@@ -103,3 +103,16 @@ export interface ArchiveEntry {
   deletedBy: string;
   role: string;
 }
+
+export interface GradeArchiveEntry {
+  id: string;
+  academicYear: string;
+  semester: string;
+  subjectId: string;
+  subjectName: string;
+  studentId: string;
+  studentName: string;
+  nisn: string;
+  score: SubjectScore;
+  archivedAt: string;
+}

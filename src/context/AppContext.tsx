@@ -1,7 +1,7 @@
 import { createContext, useCallback, useContext, useEffect, useState } from 'react';
 import type { Dispatch, ReactNode, SetStateAction } from 'react';
 import {
-  coActivities,
+  coActivities as demoCoActivities,
   createDemoCoGrades,
   createDemoExtraGrades,
   createDemoExtraNotes,
@@ -17,15 +17,19 @@ import {
 } from '../data/demo';
 import type {
   ArchiveEntry,
+  CoActivity,
   CoGradeBook,
   ExtraGradeBook,
   ExtraNotes,
+  GradeArchiveEntry,
   GradeBook,
   ReportInfoBook,
   SchoolSettings,
   Student,
   Subject,
+  SubjectScore,
 } from '../types';
+import { archiveSubjectScores, createGradeArchive } from '../lib/gradeArchive';
 
 type ToastTone = 'success' | 'info' | 'error';
 interface ToastMessage { id: number; message: string; tone: ToastTone }
@@ -35,6 +39,9 @@ interface AppContextValue {
   setStudents: Dispatch<SetStateAction<Student[]>>;
   archive: ArchiveEntry[];
   addArchive: (entry: Omit<ArchiveEntry, 'id' | 'deletedAt'>) => void;
+  gradeArchive: GradeArchiveEntry[];
+  setGradeArchive: Dispatch<SetStateAction<GradeArchiveEntry[]>>;
+  archiveSubjectGrades: (subjectId: string, scores: Record<string, SubjectScore>) => void;
   subjects: Subject[];
   setSubjects: Dispatch<SetStateAction<Subject[]>>;
   grades: GradeBook;
@@ -43,6 +50,8 @@ interface AppContextValue {
   setSettings: Dispatch<SetStateAction<SchoolSettings>>;
   coGrades: CoGradeBook;
   setCoGrades: Dispatch<SetStateAction<CoGradeBook>>;
+  coActivities: CoActivity[];
+  setCoActivities: Dispatch<SetStateAction<CoActivity[]>>;
   extraGrades: ExtraGradeBook;
   setExtraGrades: Dispatch<SetStateAction<ExtraGradeBook>>;
   extraNotes: ExtraNotes;
@@ -86,6 +95,8 @@ export function AppProvider({ children }: { children: ReactNode }) {
   const [extraNotes, setExtraNotes] = usePersistentState<ExtraNotes>('extra-notes', createDemoExtraNotes());
   const [reportInfo, setReportInfo] = usePersistentState<ReportInfoBook>('report-info', createDemoReportInfo());
   const [archive, setArchive] = usePersistentState<ArchiveEntry[]>('archive', []);
+  const [gradeArchive, setGradeArchive] = usePersistentState<GradeArchiveEntry[]>('grade-archive', createGradeArchive(createDemoStudents(), demoSubjects, createDemoGrades(), defaultSettings, new Date().toISOString()));
+  const [coActivities, setCoActivities] = usePersistentState<CoActivity[]>('co-activities', demoCoActivities);
   const [toast, setToast] = useState<ToastMessage | null>(null);
 
   const showToast = useCallback((message: string, tone: ToastTone = 'success') => {
@@ -99,11 +110,19 @@ export function AppProvider({ children }: { children: ReactNode }) {
     setArchive((current) => [{ ...entry, id: `${now.getTime()}-${current.length}`, deletedAt: now.toISOString() }, ...current]);
   }, [setArchive]);
 
+  const archiveSubjectGrades = useCallback((subjectId: string, scores: Record<string, SubjectScore>) => {
+    const subject = subjects.find((item) => item.id === subjectId);
+    if (!subject) return;
+    setGradeArchive((current) => archiveSubjectScores(current, { subject, students, scores, settings, archivedAt: new Date().toISOString() }));
+  }, [subjects, students, settings, setGradeArchive]);
+
   const resetDemo = useCallback(() => {
     const demoStudents = createDemoStudents();
     setStudents(demoStudents);
     setSubjects(demoSubjects);
-    setGrades(createDemoGrades(demoStudents, demoSubjects));
+    setCoActivities(demoCoActivities);
+    const demoGrades = createDemoGrades(demoStudents, demoSubjects);
+    setGrades(demoGrades);
     setSettings(defaultSettings);
     setCoGrades(createDemoCoGrades(demoStudents));
     const demoExtraGrades = createDemoExtraGrades(demoStudents);
@@ -111,8 +130,9 @@ export function AppProvider({ children }: { children: ReactNode }) {
     setExtraNotes(createDemoExtraNotes(demoStudents, demoExtraGrades));
     setReportInfo(createDemoReportInfo(demoStudents));
     setArchive([]);
+    setGradeArchive(createGradeArchive(demoStudents, demoSubjects, demoGrades, defaultSettings, new Date().toISOString()));
     showToast('Data demo berhasil dimuat ulang.');
-  }, [setStudents, setSubjects, setGrades, setSettings, setCoGrades, setExtraGrades, setExtraNotes, setReportInfo, setArchive, showToast]);
+  }, [setStudents, setSubjects, setCoActivities, setGrades, setSettings, setCoGrades, setExtraGrades, setExtraNotes, setReportInfo, setArchive, setGradeArchive, showToast]);
 
   return (
     <AppContext.Provider value={{
@@ -120,6 +140,9 @@ export function AppProvider({ children }: { children: ReactNode }) {
       setStudents,
       archive,
       addArchive,
+      gradeArchive,
+      setGradeArchive,
+      archiveSubjectGrades,
       subjects,
       setSubjects,
       grades,
@@ -128,6 +151,8 @@ export function AppProvider({ children }: { children: ReactNode }) {
       setSettings,
       coGrades,
       setCoGrades,
+      coActivities,
+      setCoActivities,
       extraGrades,
       setExtraGrades,
       extraNotes,
@@ -150,4 +175,4 @@ export function useApp() {
   return context;
 }
 
-export { coActivities, extraActivities };
+export { extraActivities };

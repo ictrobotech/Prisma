@@ -16,14 +16,14 @@ import {
   UsersRound,
 } from 'lucide-react';
 import { Bar, BarChart, CartesianGrid, Cell, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts';
-import { useApp, coActivities, extraActivities } from '../context/AppContext';
+import { useApp, extraActivities } from '../context/AppContext';
 import { useAuth } from '../context/AuthContext';
 import { canAccess } from '../lib/access';
 import { average, formatScore, getClassRanking, getClassSubjectAverage, getGradeCompletion, getStudentAverage } from '../lib/calculations';
 import { Avatar } from '../components/UI';
 
 export function Dashboard() {
-  const { students, subjects, grades, settings, coGrades, extraGrades } = useApp();
+  const { students, subjects, grades, settings, coGrades, extraGrades, coActivities } = useApp();
   const { session } = useAuth();
   const role = session?.role ?? 'wali';
   const navigate = useNavigate();
