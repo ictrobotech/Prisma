@@ -285,6 +285,7 @@ svg { flex-shrink: 0; }
 .table-subtext { margin-top: 4px; color: #8b9098; font-size: 8px; }
 .row-actions { display: flex; align-items: center; justify-content: flex-end; gap: 4px; }
 .accounts-layout { display: grid; gap: 22px; }
+.teacher-grade-table th:not(:nth-child(2)), .teacher-grade-table td:not(:nth-child(2)) { text-align: center; }
 .accounts-table th:not(:first-child), .accounts-table td:not(:first-child) { text-align: center; }
 .accounts-table .row-actions { justify-content: center; }
 .accounts-table td small { display: block; margin-top: 3px; color: #646b75; font-size: 11px; }

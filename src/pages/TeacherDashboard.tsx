@@ -65,7 +65,7 @@ export function TeacherDashboard() {
       <section className="card">
         <header className="card__header"><div><h2>Nilai Murid</h2><p>Nilai akhir dan kelengkapan {subject.shortName} setiap murid</p></div></header>
         <div className="table-scroll">
-          <table className="data-table">
+          <table className="data-table teacher-grade-table">
             <thead><tr><th>No</th><th>Nama Murid</th><th>NISN</th><th>Nilai Akhir</th><th>Status</th></tr></thead>
             <tbody>
               {metrics.rows.map((row, index) => (
