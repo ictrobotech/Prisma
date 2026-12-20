@@ -14,6 +14,7 @@ import {
 import { useApp } from '../context/AppContext';
 import { useAuth } from '../context/AuthContext';
 import { canAccess, getBottomNavigation, getNavigation, getRoleLabel } from '../lib/access';
+import type { UserRole } from '../lib/access';
 import { Avatar, Logo, Modal, Toast } from './UI';
 
 const pageTitles: Record<string, string> = {
@@ -30,9 +31,12 @@ const pageTitles: Record<string, string> = {
   '/pengaturan': 'Pengaturan',
 };
 
+const getPageTitle = (role: UserRole, pathname: string) => (role === 'guru' && pathname === '/rapor' ? 'Rekap Nilai' : pageTitles[pathname]);
+
 export function AppLayout() {
   const { students, settings, setSettings, subjects } = useApp();
   const { session, logout } = useAuth();
+  const role = session?.role ?? 'wali';
   const [sidebarOpen, setSidebarOpen] = useState(false);
   const [searchOpen, setSearchOpen] = useState(false);
   const [notificationsOpen, setNotificationsOpen] = useState(false);
@@ -43,7 +47,7 @@ export function AppLayout() {
   useEffect(() => {
     setSidebarOpen(false);
     setNotificationsOpen(false);
-    document.title = `${pageTitles[location.pathname] ?? 'PRISMA'} — PRISMA`;
+    document.title = `${getPageTitle(role, location.pathname) ?? 'PRISMA'} — PRISMA`;
     window.scrollTo(0, 0);
   }, [location.pathname]);
 
@@ -70,7 +74,6 @@ export function AppLayout() {
     navigate(`/rapor?siswa=${studentId}`);
   };
 
-  const role = session?.role ?? 'wali';
   const subjectName = subjects.find((subject) => subject.id === session?.subjectId)?.shortName;
   const profileName = role === 'wali' ? settings.homeroomTeacher.split(',')[0] : session?.name ?? 'Pengguna';
   const profileRole = role === 'wali' ? `Wali Kelas ${settings.className}` : role === 'guru' ? `Guru Mapel ${subjectName ?? ''}`.trim() : getRoleLabel(role);
@@ -116,7 +119,7 @@ export function AppLayout() {
         <header className="topbar">
           <div className="topbar__left">
             <button className="icon-button topbar__menu" onClick={() => setSidebarOpen(true)} aria-label="Buka navigasi"><Menu size={22} /></button>
-            <div className="topbar__breadcrumb"><span>PRISMA</span><i>/</i><strong>{pageTitles[location.pathname]}</strong></div>
+            <div className="topbar__breadcrumb"><span>PRISMA</span><i>/</i><strong>{getPageTitle(role, location.pathname)}</strong></div>
           </div>
           <div className="topbar__right">
             <button className="search-trigger" onClick={() => setSearchOpen(true)}><Search size={17} /><span>Cari siswa...</span><kbd>Ctrl K</kbd></button>
@@ -134,8 +137,8 @@ export function AppLayout() {
               {notificationsOpen && (
                 <div className="notification-panel">
                   <div><strong>Notifikasi</strong><span>3 baru</span></div>
-                  <button onClick={() => navigate('/nilai')}><span className="notice-icon notice-icon--amber"><ClipboardPenLine size={17} /></span><p><strong>Periksa kelengkapan nilai</strong><small>Beberapa asesmen masih belum terisi.</small></p></button>
-                  <button onClick={() => navigate('/rapor')}><span className="notice-icon notice-icon--green"><FileText size={17} /></span><p><strong>Rapor siap ditinjau</strong><small>Pratinjau rapor kelas {settings.className} tersedia.</small></p></button>
+                  {canAccess(role, '/nilai') && <button onClick={() => navigate('/nilai')}><span className="notice-icon notice-icon--amber"><ClipboardPenLine size={17} /></span><p><strong>Periksa kelengkapan nilai</strong><small>Beberapa asesmen masih belum terisi.</small></p></button>}
+                  {canAccess(role, '/rapor') && <button onClick={() => navigate('/rapor')}><span className="notice-icon notice-icon--green"><FileText size={17} /></span><p><strong>Rapor siap ditinjau</strong><small>Pratinjau rapor kelas {settings.className} tersedia.</small></p></button>}
                   {canAccess(role, '/kokurikuler') && <button onClick={() => navigate('/kokurikuler')}><span className="notice-icon notice-icon--blue"><Shapes size={17} /></span><p><strong>Penilaian kokurikuler</strong><small>Pastikan seluruh capaian telah dilengkapi.</small></p></button>}
                 </div>
               )}

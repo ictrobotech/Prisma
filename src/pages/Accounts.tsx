@@ -9,7 +9,7 @@ import { PageHeader } from '../components/UI';
 export function Accounts() {
   const { subjects, showToast } = useApp();
   const { accounts, addAccount, removeAccount } = useAuth();
-  const [form, setForm] = useState({ name: '', username: '', password: '', role: 'guru' as 'wali' | 'guru', subjectId: subjects[0]?.id ?? '' });
+  const [form, setForm] = useState({ name: '', username: '', password: '', role: 'guru' as 'wali' | 'guru' | 'pembina', subjectId: subjects[0]?.id ?? '' });
   const [formError, setFormError] = useState('');
 
   const subjectName = (subjectId?: string) => subjects.find((subject) => subject.id === subjectId)?.name ?? '-';
@@ -34,12 +34,12 @@ export function Accounts() {
 
   return (
     <div className="accounts-page">
-      <PageHeader eyebrow="Administrasi" title="Kelola Akun" description="Tambahkan akun wali kelas dan guru mapel beserta mata pelajaran yang diampu." />
+      <PageHeader eyebrow="Administrasi" title="Kelola Akun" description="Tambahkan akun wali kelas, guru mapel, dan pembina ekstrakurikuler." />
       <div className="accounts-layout">
         <section className="card">
           <header className="card__header"><div><h2>Daftar Akun</h2><p>{accounts.length} akun terdaftar</p></div></header>
           <div className="table-scroll">
-            <table className="data-table">
+            <table className="data-table accounts-table">
               <thead><tr><th>Nama</th><th>Peran</th><th>Username</th><th>Mata Pelajaran</th><th>Aksi</th></tr></thead>
               <tbody>
                 {accounts.map((account) => (
@@ -64,9 +64,10 @@ export function Accounts() {
           <header className="card__header"><div><h2><UserPlus size={18} /> Tambah Akun</h2><p>Akun baru langsung bisa digunakan untuk masuk.</p></div></header>
           <label className="form-field"><span>Nama lengkap</span><input value={form.name} onChange={(event) => setForm({ ...form, name: event.target.value })} placeholder="Nama guru" required /></label>
           <label className="form-field"><span>Peran</span>
-            <select value={form.role} onChange={(event) => setForm({ ...form, role: event.target.value as 'wali' | 'guru' })}>
+            <select value={form.role} onChange={(event) => setForm({ ...form, role: event.target.value as 'wali' | 'guru' | 'pembina' })}>
               <option value="guru">Guru Mapel</option>
               <option value="wali">Wali Kelas</option>
+              <option value="pembina">Pembina Ekstrakurikuler</option>
             </select>
           </label>
           {form.role === 'guru' && (

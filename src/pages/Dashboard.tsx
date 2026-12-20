@@ -70,8 +70,8 @@ export function Dashboard() {
           <h1>Selamat Datang, {teacherName}!</h1>
           <p>Satu ruang untuk memantau capaian, melengkapi asesmen, dan menyiapkan rapor kelas {settings.className}.</p>
           <div className="welcome-banner__actions">
-            {role !== 'admin' && <button className="button button--light" onClick={() => navigate('/nilai')}><ClipboardPenLine size={18} /> Lanjutkan Input Nilai <ArrowRight size={17} /></button>}
-            <button className="button button--ghost-light" onClick={() => navigate('/rapor?tab=rekap')}>Lihat Rekap Kelas</button>
+            {canAccess(role, '/nilai') && <button className="button button--light" onClick={() => navigate('/nilai')}><ClipboardPenLine size={18} /> Lanjutkan Input Nilai <ArrowRight size={17} /></button>}
+            {canAccess(role, '/rapor') && <button className="button button--ghost-light" onClick={() => navigate('/rapor?tab=rekap')}>Lihat Rekap Kelas</button>}
           </div>
         </div>
         <div className="welcome-banner__period">
@@ -129,7 +129,7 @@ export function Dashboard() {
               </button>
             ))}
           </div>
-          <button className="button button--primary button--full" onClick={() => navigate('/rapor')}><FileText size={17} /> Pratinjau Rapor</button>
+          {canAccess(role, '/rapor') && <button className="button button--primary button--full" onClick={() => navigate('/rapor')}><FileText size={17} /> Pratinjau Rapor</button>}
         </article>
       </section>
 
