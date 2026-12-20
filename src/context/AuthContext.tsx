@@ -14,6 +14,7 @@ interface AuthContextValue {
   login: (role: UserRole, username: string, password: string) => boolean;
   logout: () => void;
   addAccount: (account: NewAccount) => string | null;
+  updateAccount: (id: string, account: NewAccount) => string | null;
   removeAccount: (id: string) => void;
 }
 
@@ -84,11 +85,26 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     return null;
   }, [accounts]);
 
+  const updateAccount = useCallback((id: string, account: NewAccount) => {
+    const username = account.username.trim();
+    const isTutor = account.role === 'pembina';
+    if (!account.name.trim()) return isTutor ? 'Nama wajib diisi.' : 'Nama, username, dan password wajib diisi.';
+    if (isTutor) {
+      if (!account.activityId) return 'Pilih ekstrakurikuler untuk pembina.';
+    } else {
+      if (!username || !account.password) return 'Nama, username, dan password wajib diisi.';
+      if (accounts.some((item) => item.id !== id && item.username === username)) return 'Username sudah digunakan.';
+      if (account.role === 'guru' && !account.subjectId) return 'Pilih mata pelajaran untuk guru mapel.';
+    }
+    setAccounts((current) => current.map((item) => item.id === id ? { ...account, id, name: account.name.trim(), username: isTutor ? '' : username, password: isTutor ? '' : account.password } : item));
+    return null;
+  }, [accounts]);
+
   const removeAccount = useCallback((id: string) => {
     setAccounts((current) => current.filter((account) => account.id !== id || account.role === 'admin'));
   }, []);
 
-  return <AuthContext.Provider value={{ session, accounts, login, logout, addAccount, removeAccount }}>{children}</AuthContext.Provider>;
+  return <AuthContext.Provider value={{ session, accounts, login, logout, addAccount, updateAccount, removeAccount }}>{children}</AuthContext.Provider>;
 }
 
 export function useAuth() {

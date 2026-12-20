@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState } from 'react';
+import type { KeyboardEvent } from 'react';
 import {
   ArrowDownToLine,
   BookOpenCheck,
@@ -101,6 +102,21 @@ export function Assessments() {
     showToast('Daftar nilai berhasil diekspor.');
   };
 
+  const moveScoreFocus = (event: KeyboardEvent<HTMLTableElement>) => {
+    const steps: Record<string, [number, number]> = { ArrowUp: [-1, 0], ArrowDown: [1, 0], ArrowLeft: [0, -1], ArrowRight: [0, 1] };
+    const step = steps[event.key];
+    if (!step || !(event.target instanceof HTMLInputElement) || !event.target.classList.contains('score-input')) return;
+    event.preventDefault();
+    const inputs = Array.from(event.currentTarget.querySelectorAll<HTMLInputElement>('tbody .score-input'));
+    const columns = activeFields.length;
+    const index = inputs.indexOf(event.target);
+    const column = (index % columns) + step[1];
+    if (column < 0 || column >= columns) return;
+    const next = inputs[(Math.floor(index / columns) + step[0]) * columns + column];
+    next?.focus();
+    next?.select();
+  };
+
   const pageTitle = role === 'guru' ? 'Input Nilai' : 'Nilai';
   const pageDescription = role === 'guru' ? 'Masukkan asesmen per tujuan pembelajaran dengan perhitungan nilai akhir otomatis.' : role === 'wali' ? 'Lihat nilai asesmen per tujuan pembelajaran yang diinput oleh guru mapel.' : 'Edit nilai asesmen per tujuan pembelajaran yang diinput oleh guru mapel.';
 
@@ -135,7 +151,7 @@ export function Assessments() {
           <span>Skala Nilai <strong>0–100</strong></span>
         </div>
         <div className="table-scroll">
-          <table className="data-table assessment-table">
+          <table className="data-table assessment-table" onKeyDown={moveScoreFocus}>
             {mode === 'formatif' ? (
               <thead><tr><th>No</th><th>Nama Murid</th>{subject.objectives.map((objective, index) => <th key={objective.id} title={objective.description}><span>TP {index + 1}</span><small>{objective.description}</small></th>)}<th>Rata-rata</th></tr></thead>
             ) : (
