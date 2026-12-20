@@ -670,7 +670,7 @@ svg { flex-shrink: 0; }
 .recap-table thead th:nth-child(2), .recap-table tbody td:nth-child(2) { min-width: 160px; text-align: left; }
 .recap-table td:nth-child(2) button { padding: 0; border: 0; color: #354051; background: transparent; font-size: 9px; font-weight: 600; text-align: left; }
 .recap-table td:nth-child(2) button:hover { color: var(--primary); }
-.recap-table--teacher { width: auto; min-width: 0; margin: 0 auto; }
+.recap-table--teacher { width: auto; min-width: 0; margin: 0 0 0 20px; }
 .rank-badge { display: inline-grid; place-items: center; width: 25px; height: 25px; border-radius: 7px; color: #656c76; background: #eef0f2; font-size: 9px; font-weight: 700; }
 .rank-badge--top { color: #8f621d; background: #fff0cd; }
 .recap-signatures { display: none; }
@@ -1081,6 +1081,7 @@ svg { flex-shrink: 0; }
   .recap-card { page: recap; border: 0; box-shadow: none; }
   .recap-card .table-scroll { overflow: visible; }
   .recap-table { min-width: 0; border: 1pt solid #404853; font-family: Arial, Helvetica, sans-serif; font-size: 7.5pt; }
+  .recap-table--teacher { width: 100%; margin: 0; }
   .recap-table th, .recap-table td { padding: 5px 4px; border: .65pt solid #7b818b; font-size: 7pt; vertical-align: middle; }
   .recap-table thead th { border-color: #525a67; color: #162740; background: #e4e9f0; font-weight: 700; letter-spacing: .15px; }
   .recap-table tbody tr:nth-child(even) td { background: #f6f7f9; }
