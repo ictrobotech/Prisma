@@ -49,7 +49,7 @@ export function Login() {
         <div className="login-hero__content">
           <span className="login-eyebrow">Platform Rapor Induk Siswa Mandiri & Aktual</span>
           <h2>Nilai tercatat.<br />Rapor <em>terarah.</em></h2>
-          <p>Satu ruang untuk pengelolaan nilai, kokurikuler, dan rapor peserta didik.</p>
+          <p>Satu ruang untuk pengelolaan intrakurikuler, ekstrakurikuler, kokurikuler, dan rapor peserta didik.</p>
         </div>
         <div className="login-visual" aria-hidden="true">
           <img src="/login-database.webp" alt="" />
@@ -59,8 +59,8 @@ export function Login() {
 
       <section className="login-panel">
         <div className="login-form-wrap">
-          <span className="login-eyebrow login-eyebrow--dark">Selamat datang kembali</span>
-          <h1>Masuk ke PRISMA</h1>
+          <span className="login-eyebrow login-eyebrow--dark">Selamat Datang!</span>
+          <h1>Masuk</h1>
           <p className="login-lead">Pilih peran Anda lalu gunakan akun yang diberikan sekolah.</p>
 
           <div className="login-roles" role="group" aria-label="Pilih peran">
@@ -81,7 +81,7 @@ export function Login() {
               </span>
             </label>
             {errorMessage && <p className="login-error" role="alert"><AlertCircle size={16} /> {errorMessage}</p>}
-            <button className="login-submit" type="submit">Masuk sebagai {selectedRole.label} <ArrowRight size={18} /></button>
+            <button className="login-submit" type="submit">{selectedRole.label} <ArrowRight size={18} /></button>
           </form>
 
           <p className="login-help">Belum memiliki akun atau lupa password? Hubungi admin sekolah untuk bantuan.</p>

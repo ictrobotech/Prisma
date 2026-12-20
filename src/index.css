@@ -1121,6 +1121,11 @@ svg { flex-shrink: 0; }
 .login-visual img { display: block; width: 100%; height: auto; animation: login-float 6s ease-in-out infinite; }
 @keyframes login-float { 0%, 100% { transform: translateY(0); filter: drop-shadow(0 0 0 rgba(242,193,78,0)); } 50% { transform: translateY(-14px); filter: drop-shadow(0 0 30px rgba(242,193,78,.3)); } }
 @media (prefers-reduced-motion: reduce) { .login-visual img { animation: none; } }
+@keyframes login-role-select { 0% { transform: scale(.96); } 60% { transform: scale(1.02); } 100% { transform: scale(1); } }
+@keyframes login-role-icon { 0% { transform: scale(.7) rotate(-12deg); } 60% { transform: scale(1.12) rotate(4deg); } 100% { transform: scale(1) rotate(0); } }
+.login-role--active { animation: login-role-select .35s ease; }
+.login-role--active svg { animation: login-role-icon .45s ease; }
+@media (prefers-reduced-motion: reduce) { .login-role--active, .login-role--active svg { animation: none; } }
 .login-copyright { color: #7f93b0; font-size: 12px; }
 .login-panel { display: flex; align-items: center; justify-content: center; padding: 48px 32px; background: #fff; }
 .login-form-wrap { width: 100%; max-width: 420px; }
