@@ -543,7 +543,7 @@ svg { flex-shrink: 0; }
 .extra-activity__number { display: grid; place-items: center; width: 33px; height: 33px; border-radius: 9px; color: #8a682e; background: #fff3df; font-size: 9px; font-weight: 700; }
 .extra-activity__top > div { flex: 1; }
 .extra-activity__top h3 { color: #343d4b; font-size: 11px; }
-.extra-activity__top p { margin-top: 3px; color: #646b75; font-size: 11px; }
+.extra-activity__top p { margin-top: 4px; color: #3b4555; font-size: 13px; font-weight: 500; }
 .extra-activity__top > svg { color: #c4a875; }
 .extra-activity-grid .form-field + .form-field { margin-top: 11px; }
 .extra-activity-grid textarea { font-size: 9px; }
@@ -862,7 +862,7 @@ svg { flex-shrink: 0; }
 .extra-level-guide i { font-size: 11px; }
 .extra-activity__number { font-size: 11px; }
 .extra-activity__top h3 { font-size: 14px; }
-.extra-activity__top p { color: #646b75; font-size: 11px; }
+.extra-activity__top p { color: #3b4555; font-size: 13px; font-weight: 500; }
 .extra-activity-grid textarea { font-size: 13px; }
 
 .report-student-select > span { color: #5f6670; font-size: 12px; }
