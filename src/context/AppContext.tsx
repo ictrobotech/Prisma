@@ -23,6 +23,8 @@ import type {
   ExtraNotes,
   GradeArchiveEntry,
   GradeBook,
+  PeriodSnapshot,
+  PeriodSnapshotBook,
   ReportInfoBook,
   SchoolSettings,
   Student,
@@ -30,6 +32,7 @@ import type {
   SubjectScore,
 } from '../types';
 import { archiveSubjectScores, createGradeArchive } from '../lib/gradeArchive';
+import { createBlankPeriodData, getPeriodKey, getPeriodLabel } from '../lib/periods';
 
 type ToastTone = 'success' | 'info' | 'error';
 interface ToastMessage { id: number; message: string; tone: ToastTone }
@@ -48,6 +51,8 @@ interface AppContextValue {
   setGrades: Dispatch<SetStateAction<GradeBook>>;
   settings: SchoolSettings;
   setSettings: Dispatch<SetStateAction<SchoolSettings>>;
+  periodSnapshots: PeriodSnapshotBook;
+  changePeriod: (nextSettings: SchoolSettings) => void;
   coGrades: CoGradeBook;
   setCoGrades: Dispatch<SetStateAction<CoGradeBook>>;
   coActivities: CoActivity[];
@@ -97,6 +102,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
   const [archive, setArchive] = usePersistentState<ArchiveEntry[]>('archive', []);
   const [gradeArchive, setGradeArchive] = usePersistentState<GradeArchiveEntry[]>('grade-archive', createGradeArchive(createDemoStudents(), demoSubjects, createDemoGrades(), defaultSettings, new Date().toISOString()));
   const [coActivities, setCoActivities] = usePersistentState<CoActivity[]>('co-activities', demoCoActivities);
+  const [periodSnapshots, setPeriodSnapshots] = usePersistentState<PeriodSnapshotBook>('period-snapshots', {});
   const [toast, setToast] = useState<ToastMessage | null>(null);
 
   const showToast = useCallback((message: string, tone: ToastTone = 'success') => {
@@ -116,6 +122,40 @@ export function AppProvider({ children }: { children: ReactNode }) {
     setGradeArchive((current) => archiveSubjectScores(current, { subject, students, scores, settings, archivedAt: new Date().toISOString() }));
   }, [subjects, students, settings, setGradeArchive]);
 
+  const changePeriod = useCallback((nextSettings: SchoolSettings) => {
+    const currentKey = getPeriodKey(settings);
+    const nextKey = getPeriodKey(nextSettings);
+    if (currentKey === nextKey) {
+      setSettings(nextSettings);
+      return;
+    }
+    const snapshot: PeriodSnapshot = { settings, savedAt: new Date().toISOString(), students, subjects, coActivities, grades, coGrades, extraGrades, extraNotes, reportInfo };
+    const restored = periodSnapshots[nextKey];
+    setPeriodSnapshots((current) => ({ ...current, [currentKey]: snapshot }));
+    if (restored) {
+      setStudents(restored.students);
+      setSubjects(restored.subjects);
+      setCoActivities(restored.coActivities);
+      setGrades(restored.grades);
+      setCoGrades(restored.coGrades);
+      setExtraGrades(restored.extraGrades);
+      setExtraNotes(restored.extraNotes);
+      setReportInfo(restored.reportInfo);
+    } else {
+      const blank = createBlankPeriodData(students, subjects, coActivities);
+      setStudents(blank.students);
+      setGrades(blank.grades);
+      setCoGrades(blank.coGrades);
+      setExtraGrades(blank.extraGrades);
+      setExtraNotes(blank.extraNotes);
+      setReportInfo(blank.reportInfo);
+    }
+    setSettings(nextSettings);
+    showToast(restored
+      ? `Periode ${getPeriodLabel(nextSettings)} dimuat dari arsip. Data periode ${getPeriodLabel(settings)} tersimpan.`
+      : `Periode ${getPeriodLabel(nextSettings)} dimulai dengan data kosong. Data periode ${getPeriodLabel(settings)} tersimpan di Laporan.`, 'info');
+  }, [settings, students, subjects, coActivities, grades, coGrades, extraGrades, extraNotes, reportInfo, periodSnapshots, setPeriodSnapshots, setStudents, setSubjects, setCoActivities, setGrades, setCoGrades, setExtraGrades, setExtraNotes, setReportInfo, setSettings, showToast]);
+
   const resetDemo = useCallback(() => {
     const demoStudents = createDemoStudents();
     setStudents(demoStudents);
@@ -131,8 +171,9 @@ export function AppProvider({ children }: { children: ReactNode }) {
     setReportInfo(createDemoReportInfo(demoStudents));
     setArchive([]);
     setGradeArchive(createGradeArchive(demoStudents, demoSubjects, demoGrades, defaultSettings, new Date().toISOString()));
+    setPeriodSnapshots({});
     showToast('Data demo berhasil dimuat ulang.');
-  }, [setStudents, setSubjects, setCoActivities, setGrades, setSettings, setCoGrades, setExtraGrades, setExtraNotes, setReportInfo, setArchive, setGradeArchive, showToast]);
+  }, [setStudents, setSubjects, setCoActivities, setGrades, setSettings, setCoGrades, setExtraGrades, setExtraNotes, setReportInfo, setArchive, setGradeArchive, setPeriodSnapshots, showToast]);
 
   return (
     <AppContext.Provider value={{
@@ -149,6 +190,8 @@ export function AppProvider({ children }: { children: ReactNode }) {
       setGrades,
       settings,
       setSettings,
+      periodSnapshots,
+      changePeriod,
       coGrades,
       setCoGrades,
       coActivities,

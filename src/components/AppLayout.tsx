@@ -38,7 +38,7 @@ const getPageTitle = (role: UserRole, pathname: string) => {
 };
 
 export function AppLayout() {
-  const { students, settings, setSettings, subjects } = useApp();
+  const { students, settings, changePeriod, subjects } = useApp();
   const { session, logout } = useAuth();
   const role = session?.role ?? 'wali';
   const [sidebarOpen, setSidebarOpen] = useState(false);
@@ -128,10 +128,10 @@ export function AppLayout() {
           <div className="topbar__right">
             <button className="search-trigger" onClick={() => setSearchOpen(true)}><Search size={17} /><span>Cari siswa...</span><kbd>Ctrl K</kbd></button>
             <div className="period-selects">
-              <select aria-label="Tahun pelajaran" value={settings.academicYear} onChange={(event) => setSettings((current) => ({ ...current, academicYear: event.target.value }))}>
+              <select aria-label="Tahun pelajaran" value={settings.academicYear} onChange={(event) => changePeriod({ ...settings, academicYear: event.target.value })}>
                 <option>2026/2027</option><option>2025/2026</option><option>2024/2025</option>
               </select>
-              <select aria-label="Semester" value={settings.semester} onChange={(event) => setSettings((current) => ({ ...current, semester: event.target.value }))}>
+              <select aria-label="Semester" value={settings.semester} onChange={(event) => changePeriod({ ...settings, semester: event.target.value })}>
                 <option>Ganjil</option><option>Genap</option>
               </select>
             </div>

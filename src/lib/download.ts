@@ -34,7 +34,12 @@ function dosDateTime(date: Date) {
   };
 }
 
-function createZip(files: Array<{ name: string; data: Uint8Array }>) {
+export interface ZipFile {
+  name: string;
+  data: Uint8Array;
+}
+
+export function createZip(files: ZipFile[]) {
   const { time, day } = dosDateTime(new Date());
   const localParts: Uint8Array[] = [];
   const centralParts: Uint8Array[] = [];
@@ -119,25 +124,50 @@ function sheetXml(rows: SheetCell[][]) {
   return `${xmlHeader}<worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><sheetViews><sheetView workbookViewId="0"/></sheetViews>${columns ? `<cols>${columns}</cols>` : ''}<sheetData>${rowsXml}</sheetData></worksheet>`;
 }
 
-export function createXlsxBytes(rows: SheetCell[][], sheetName = 'Data') {
-  const safeSheetName = sheetName.replace(/[\\/?*[\]:]/g, ' ').trim().slice(0, 31) || 'Data';
+export interface SheetData {
+  name: string;
+  rows: SheetCell[][];
+}
+
+function safeSheetName(name: string) {
+  return name.replace(/[\\/?*[\]:]/g, ' ').trim().slice(0, 31) || 'Data';
+}
+
+export function createXlsxWorkbookBytes(sheets: SheetData[]) {
+  const sheetIds = sheets.map((_, index) => index + 1);
+  const stylesId = sheets.length + 1;
   const files = [
-    { name: '[Content_Types].xml', text: `${xmlHeader}<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/><Override PartName="/xl/worksheets/sheet1.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/><Override PartName="/xl/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.styles+xml"/></Types>` },
+    { name: '[Content_Types].xml', text: `${xmlHeader}<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/>${sheetIds.map((id) => `<Override PartName="/xl/worksheets/sheet${id}.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/>`).join('')}<Override PartName="/xl/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.styles+xml"/></Types>` },
     { name: '_rels/.rels', text: `${xmlHeader}<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="${relationshipsNamespace}/officeDocument" Target="xl/workbook.xml"/></Relationships>` },
-    { name: 'xl/workbook.xml', text: `${xmlHeader}<workbook xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="${relationshipsNamespace}"><sheets><sheet name="${escapeXml(safeSheetName)}" sheetId="1" r:id="rId1"/></sheets></workbook>` },
-    { name: 'xl/_rels/workbook.xml.rels', text: `${xmlHeader}<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="${relationshipsNamespace}/worksheet" Target="worksheets/sheet1.xml"/><Relationship Id="rId2" Type="${relationshipsNamespace}/styles" Target="styles.xml"/></Relationships>` },
+    { name: 'xl/workbook.xml', text: `${xmlHeader}<workbook xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="${relationshipsNamespace}"><sheets>${sheets.map((sheet, index) => `<sheet name="${escapeXml(safeSheetName(sheet.name))}" sheetId="${sheetIds[index]}" r:id="rId${sheetIds[index]}"/>`).join('')}</sheets></workbook>` },
+    { name: 'xl/_rels/workbook.xml.rels', text: `${xmlHeader}<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">${sheetIds.map((id) => `<Relationship Id="rId${id}" Type="${relationshipsNamespace}/worksheet" Target="worksheets/sheet${id}.xml"/>`).join('')}<Relationship Id="rId${stylesId}" Type="${relationshipsNamespace}/styles" Target="styles.xml"/></Relationships>` },
     { name: 'xl/styles.xml', text: stylesXml },
-    { name: 'xl/worksheets/sheet1.xml', text: sheetXml(rows) },
+    ...sheets.map((sheet, index) => ({ name: `xl/worksheets/sheet${sheetIds[index]}.xml`, text: sheetXml(sheet.rows) })),
   ];
   return createZip(files.map((file) => ({ name: file.name, data: encoder.encode(file.text) })));
 }
 
-export function downloadExcel(filename: string, rows: SheetCell[][], sheetName?: string) {
-  const blob = new Blob([createXlsxBytes(rows, sheetName)], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' });
+export function createXlsxBytes(rows: SheetCell[][], sheetName = 'Data') {
+  return createXlsxWorkbookBytes([{ name: sheetName, rows }]);
+}
+
+function triggerDownload(filename: string, blob: Blob) {
   const url = URL.createObjectURL(blob);
   const link = document.createElement('a');
   link.href = url;
   link.download = filename;
   link.click();
   URL.revokeObjectURL(url);
+}
+
+export function downloadExcelWorkbook(filename: string, sheets: SheetData[]) {
+  triggerDownload(filename, new Blob([createXlsxWorkbookBytes(sheets)], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' }));
+}
+
+export function downloadZip(filename: string, files: ZipFile[]) {
+  triggerDownload(filename, new Blob([createZip(files)], { type: 'application/zip' }));
+}
+
+export function downloadExcel(filename: string, rows: SheetCell[][], sheetName?: string) {
+  downloadExcelWorkbook(filename, [{ name: sheetName ?? 'Data', rows }]);
 }

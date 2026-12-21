@@ -4,9 +4,11 @@ import { BookOpen, Check, Download, FileCheck2, FileText, Printer, Trophy } from
 import { extraActivities, useApp } from '../context/AppContext';
 import { useAuth } from '../context/AuthContext';
 import { ReportCover } from '../components/ReportCover';
+import { RaporDocument } from '../components/RaporDocument';
 import { Avatar, PageHeader } from '../components/UI';
-import { average, formatScore, getClassRanking, getClassSubjectAverage, getFinalGrade, getFormativeAverage, getStudentAverage, getSubjectNarrative, getSummativeAverage } from '../lib/calculations';
+import { average, formatScore, getClassRanking, getClassSubjectAverage, getFinalGrade, getFormativeAverage, getStudentAverage, getSummativeAverage } from '../lib/calculations';
 import { downloadExcel } from '../lib/download';
+import type { RaporData } from '../lib/rapor';
 
 export function Reports() {
   const { students, subjects, grades, settings, coGrades, extraGrades, extraNotes, reportInfo, setReportInfo, showToast, coActivities } = useApp();
@@ -22,6 +24,7 @@ export function Reports() {
   const selectedStudent = students.find((student) => student.id === searchParams.get('siswa')) ?? students[0];
   const ranking = useMemo(() => getClassRanking(students, subjects, grades), [students, subjects, grades]);
   const rankMap = useMemo(() => new Map(ranking.map((row) => [row.studentId, row])), [ranking]);
+  const raporData: RaporData = { students, subjects, grades, settings, coActivities, coGrades, extraGrades, extraNotes, reportInfo };
 
   if (!selectedStudent) return null;
   const selectedRank = rankMap.get(selectedStudent.id);
@@ -66,31 +69,7 @@ export function Reports() {
       ) : activeTab === 'rapor' ? (
         <div className="report-layout">
           <div className="paper-wrap">
-            <article className="report-paper print-area">
-              <header className="report-paper__title"><h1>LAPORAN HASIL BELAJAR PESERTA DIDIK</h1><h2>(RAPOR)</h2></header>
-              <section className="report-identity"><div><p><span>Nama Peserta Didik</span><strong>: {selectedStudent.name}</strong></p><p><span>NISN</span><strong>: {selectedStudent.nisn}</strong></p><p><span>Sekolah</span><strong>: {settings.schoolName}</strong></p><p><span>Alamat</span><strong>: {settings.address}</strong></p></div><div><p><span>Kelas</span><strong>: {settings.className}</strong></p><p><span>Fase</span><strong>: {settings.phase}</strong></p><p><span>Semester</span><strong>: {settings.semester}</strong></p><p><span>Tahun Pelajaran</span><strong>: {settings.academicYear}</strong></p></div></section>
-
-              <section className="report-section"><h3>I. INTRAKURIKULER</h3><table className="report-table report-subjects"><thead><tr><th>No</th><th>Muatan Pelajaran</th><th>Nilai Akhir</th><th>Capaian Kompetensi</th></tr></thead><tbody>{subjects.map((subject, index) => {
-                const score = grades[selectedStudent.id]?.[subject.id];
-                const narrative = getSubjectNarrative(subject, score);
-                const strength = narrative ? `${narrative.strength.charAt(0).toLowerCase()}${narrative.strength.slice(1)}` : '';
-                return <tr key={subject.id}><td>{index + 1}</td><td><strong>{subject.name}</strong></td><td className="report-score">{formatScore(getFinalGrade(score))}</td><td>{narrative ? <><p>Ananda {selectedStudent.name} {strength}.</p><p>{narrative.improvement}.</p></> : <p>Belum ada capaian yang dapat dideskripsikan.</p>}</td></tr>;
-              })}</tbody></table></section>
-
-              <section className="report-section"><h3>II. EKSTRAKURIKULER</h3><table className="report-table report-extra"><thead><tr><th>No</th><th>Ekstrakurikuler</th><th>Predikat</th><th>Keterangan</th></tr></thead><tbody>{assessedExtras.length ? assessedExtras.map((activity, index) => <tr key={activity.id}><td>{index + 1}</td><td><strong>{activity.name}</strong></td><td>{extraGrades[selectedStudent.id]?.[activity.id]}</td><td>{extraNotes[selectedStudent.id]?.[activity.id]}</td></tr>) : <tr><td colSpan={4}>Belum ada penilaian ekstrakurikuler.</td></tr>}</tbody></table></section>
-
-              <section className="report-section"><h3>III. KOKURIKULER</h3><div className="report-co-list">{coActivities.map((activity) => {
-                const level = coGrades[selectedStudent.id]?.[activity.id];
-                return <div key={activity.id}><h4>{activity.title}</h4><p>{level ? activity.descriptions[level] : 'Belum ada deskripsi capaian.'}</p></div>;
-              })}</div></section>
-
-              <section className="report-section report-attendance"><h3>KEHADIRAN</h3><table className="report-table"><tbody><tr><td>1</td><td>Sakit</td><td>{selectedStudent.attendance.sick}</td><td>hari</td></tr><tr><td>2</td><td>Izin</td><td>{selectedStudent.attendance.permission}</td><td>hari</td></tr><tr><td>3</td><td>Tanpa Keterangan</td><td>{selectedStudent.attendance.absent}</td><td>hari</td></tr></tbody></table></section>
-
-              <section className="report-section report-bk"><h3>CATATAN GURU BIMBINGAN KONSELING (BK) :</h3><div className="report-note">{selectedReport.bkNote || 'Tidak ada catatan.'}</div></section>
-              {showDecision && <section className="report-section report-decision"><h3>KEPUTUSAN :</h3><div className="report-decision__body"><p>Berdasarkan pencapaian kompetensi pada semester ke-1 dan ke-2, peserta didik ditetapkan :</p><div className="report-decision__options"><p className={selectedReport.decision === 'Naik ke Kelas' ? 'selected' : ''}><span>NAIK KE KELAS</span><span>:</span><strong>{selectedReport.decision === 'Naik ke Kelas' ? 'Ya' : '-'}</strong></p><p className={selectedReport.decision === 'Tinggal Kelas' ? 'selected' : ''}><span>TINGGAL KELAS</span><span>:</span><strong>{selectedReport.decision === 'Tinggal Kelas' ? 'Ya' : '-'}</strong></p></div></div></section>}
-
-              <footer className="report-signatures"><p className="report-date">{settings.reportPlaceDate}</p><div className="report-signatures__row"><div><p>Orang Tua,</p><span>……………………………………</span></div><div><p>Wali Kelas</p><strong>{settings.homeroomTeacher}</strong><span>NIP. {settings.homeroomNip}</span></div></div><div className="report-headmaster"><p>Mengetahui,<br />Kepala Sekolah</p><strong>{settings.headmaster}</strong><span>NIP. {settings.headmasterNip}</span></div></footer>
-            </article>
+            <RaporDocument data={raporData} student={selectedStudent} rankMap={rankMap} />
           </div>
 
           <aside className="report-sidebar">

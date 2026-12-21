@@ -116,3 +116,18 @@ export interface GradeArchiveEntry {
   score: SubjectScore;
   archivedAt: string;
 }
+
+export interface PeriodSnapshot {
+  settings: SchoolSettings;
+  savedAt: string;
+  students: Student[];
+  subjects: Subject[];
+  coActivities: CoActivity[];
+  grades: GradeBook;
+  coGrades: CoGradeBook;
+  extraGrades: ExtraGradeBook;
+  extraNotes: ExtraNotes;
+  reportInfo: ReportInfoBook;
+}
+
+export type PeriodSnapshotBook = Record<string, PeriodSnapshot>;

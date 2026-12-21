@@ -3,21 +3,23 @@ import { Cloud, Save, School, UserRound } from 'lucide-react';
 import { useApp } from '../context/AppContext';
 import { PageHeader } from '../components/UI';
 import type { SchoolSettings } from '../types';
+import { getPeriodKey } from '../lib/periods';
 
 function SettingField({ label, value, onChange, required = false, type = 'text' }: { label: string; value: string; onChange: (value: string) => void; required?: boolean; type?: string }) {
   return <label className="form-field"><span>{label}{required && <i>*</i>}</span><input type={type} value={value} onChange={(event) => onChange(event.target.value)} required={required} /></label>;
 }
 
 export function Identity() {
-  const { settings, setSettings, showToast } = useApp();
+  const { settings, changePeriod, showToast } = useApp();
   const [draft, setDraft] = useState<SchoolSettings>(settings);
   const dirty = JSON.stringify(draft) !== JSON.stringify(settings);
   const update = (key: keyof SchoolSettings, value: string) => setDraft((current) => ({ ...current, [key]: value }));
 
   const saveIdentity = (event: React.FormEvent) => {
     event.preventDefault();
-    setSettings(draft);
-    showToast('Identitas sekolah, penanggung jawab, dan periode akademik berhasil disimpan.');
+    const periodChanged = getPeriodKey(draft) !== getPeriodKey(settings);
+    changePeriod(draft);
+    if (!periodChanged) showToast('Identitas sekolah, penanggung jawab, dan periode akademik berhasil disimpan.');
   };
 
   return (
